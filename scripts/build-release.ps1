@@ -66,9 +66,12 @@ Set-Content -LiteralPath (Join-Path $cacheDir "UnrealFonts\BENI_OKU.txt") -Encod
 Unreal Engine icin Turkce destekli .ttf / .otf / .ufont font dosyalarini (or. NotoSans-Regular.ttf veya DroidSansFallback.ufont) bu klasore atabilirsiniz.
 "@
 
-# Zip app package
+# Zip app package + SHA-256
 $appZip = Join-Path $dist "MonRaido-Game-Translator-v$Version-win-x64.zip"
+$appSha = Join-Path $dist "MonRaido-Game-Translator-v$Version-win-x64.sha256"
 [System.IO.Compression.ZipFile]::CreateFromDirectory($publishDir, $appZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+$appHash = (Get-FileHash -LiteralPath $appZip -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -LiteralPath $appSha -Value "$appHash  MonRaido-Game-Translator-v$Version-win-x64.zip" -Encoding Ascii
 Remove-Item -LiteralPath $publishDir -Recurse -Force
 
 Write-Host ""
