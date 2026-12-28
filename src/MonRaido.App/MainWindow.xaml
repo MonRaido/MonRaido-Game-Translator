@@ -25,7 +25,7 @@
                                FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="AppVersionText" Text="v0.5.0" FontSize="11.5" Foreground="{StaticResource TextMuted}"
+                    <TextBlock x:Name="AppVersionText" Text="v0.5.1" FontSize="11.5" Foreground="{StaticResource TextMuted}"
                                VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <Button Content="Güncelleme Kontrol Et" Style="{StaticResource SecondaryButton}"
                             Click="OnCheckUpdateClick" Padding="10,4" FontSize="11.5" Margin="0,0,10,0"/>
@@ -299,7 +299,34 @@
                                 </WrapPanel>
 
                                 <TextBlock x:Name="EngineTestResultText" Text="" FontSize="12" Foreground="#86EFAC"
-                                           TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                           TextWrapping="Wrap" Margin="0,6,0,10"/>
+
+                                <!-- Optional Offline AI Models (Argos Translate & Opus-MT) -->
+                                <Border Background="#121A26" CornerRadius="8" Padding="12"
+                                        BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock Text="Çevrimdışı AI Modelleri (Argos Translate &amp; Opus-MT — Docker Gerekmez)"
+                                                   FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Her iki model de http://127.0.0.1:7860/api/v4/translator üzerinden çalışır (güvenlik duvarı engeli olan oyunlarda bile NllbLocal motoruyla tamamen çevrimdışı çevirir)."
+                                                   FontSize="11.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                        <TextBlock x:Name="OfflineModelsStatusText" Text="Cache\OfflineModels kontrol ediliyor..."
+                                                   FontSize="11.5" Foreground="#C5D2E4" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <WrapPanel>
+                                            <Button Content="Argos Başlat (:7860)" Style="{StaticResource SuccessButton}"
+                                                    Click="OnStartArgosServerClick" Padding="10,5" Margin="0,0,6,4"/>
+                                            <Button Content="Opus-MT Başlat (:7860)" Style="{StaticResource SuccessButton}"
+                                                    Click="OnStartOpusServerClick" Padding="10,5" Margin="0,0,6,4"/>
+                                            <Button Content="Argos İndir (.argosmodel)" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnOpenArgosDownloadClick" Padding="10,5" Margin="0,0,6,4"/>
+                                            <Button Content="Opus-MT Sayfası (HF)" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnOpenOpusDownloadClick" Padding="10,5" Margin="0,0,6,4"/>
+                                            <Button Content="OfflineModels Klasörü" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnOpenOfflineModelsFolderClick" Padding="10,5" Margin="0,0,6,4"/>
+                                            <Button Content="Yenile" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnRefreshOfflineModelsClick" Padding="9,5" Margin="0,0,0,4"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>
@@ -333,8 +360,12 @@
                                 <WrapPanel Margin="0,0,0,12">
                                     <Button Content="Metinleri Çıkar (XML/JSON/CSV)" Style="{StaticResource PrimaryButton}"
                                             Click="OnExtractClick" Margin="0,0,8,8"/>
+                                    <Button Content="XML Dosyası Aç (.xml)" Style="{StaticResource PrimaryButton}"
+                                            Click="OnLoadXmlFileClick" Margin="0,0,8,8"/>
                                     <Button Content="Mevcut Türkçe XML İçe Aktar" Style="{StaticResource SecondaryButton}"
                                             Click="OnImportTurkishXmlClick" Margin="0,0,8,8"/>
+                                    <Button Content="XML Dışa Aktar (.xml)" Style="{StaticResource SuccessButton}"
+                                            Click="OnExportXmlFileClick" Margin="0,0,8,8"/>
                                     <Button Content="Oyuna Yedekli Uygula" Style="{StaticResource PrimaryButton}"
                                             Click="OnApplyFilePatchClick" Margin="0,0,8,8"/>
                                     <Button Content="Orijinale Dön (.bak Geri Yükle)" Style="{StaticResource DangerButton}"

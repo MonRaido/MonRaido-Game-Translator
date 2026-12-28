@@ -45,6 +45,99 @@ public static class RuntimeTranslator
         return Restore(rawTranslated, tokens);
     }
 
+    /// <summary>
+    /// Detects outbound network/firewall/DNS blocks (e.g. game blocked by Windows Firewall)
+    /// and returns a clear Turkish warning for the in-game overlay. Returns null for non-network errors.
+    /// </summary>
+    public static string? FormatNetworkBlockWarning(Exception? ex, RuntimeEngineKind engine)
+    {
+        if (ex == null || engine == RuntimeEngineKind.Offline)
+        {
+            return null;
+        }
+
+        bool isDns = false;
+        bool isConnect = false;
+        bool isTimeout = false;
+        bool isSsl = false;
+
+        for (var cur = ex; cur != null; cur = cur.InnerException)
+        {
+            if (cur is WebException wex)
+            {
+                switch (wex.Status)
+                {
+                    case WebExceptionStatus.NameResolutionFailure:
+                    case WebExceptionStatus.ProxyNameResolutionFailure:
+                        isDns = true;
+                        break;
+                    case WebExceptionStatus.ConnectFailure:
+                    case WebExceptionStatus.SendFailure:
+                    case WebExceptionStatus.ReceiveFailure:
+                    case WebExceptionStatus.ConnectionClosed:
+                    case WebExceptionStatus.RequestCanceled:
+                        isConnect = true;
+                        break;
+                    case WebExceptionStatus.Timeout:
+                        isTimeout = true;
+                        break;
+                    case WebExceptionStatus.TrustFailure:
+                    case WebExceptionStatus.SecureChannelFailure:
+                        isSsl = true;
+                        break;
+                }
+            }
+
+            var typeName = cur.GetType().Name;
+            if (typeName.IndexOf("SocketException", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                isConnect = true;
+            }
+
+            var msg = cur.Message ?? string.Empty;
+            if (msg.IndexOf("getaddrinfo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                msg.IndexOf("could not be resolved", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                msg.IndexOf("name or service not known", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                msg.IndexOf("no such host", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                isDns = true;
+            }
+            else if (msg.IndexOf("actively refused", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     msg.IndexOf("unable to connect", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     msg.IndexOf("connection refused", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                     msg.IndexOf("network is unreachable", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                isConnect = true;
+            }
+            else if (msg.IndexOf("timed out", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                isTimeout = true;
+            }
+        }
+
+        if (!isDns && !isConnect && !isTimeout && !isSsl)
+        {
+            return null;
+        }
+
+        if (engine == RuntimeEngineKind.NllbLocal || engine == RuntimeEngineKind.OpenAiCompatible)
+        {
+            return $"UYARI: Yerel/API sunucusuna ulaşılamadı ({engine}). Sunucunun açık olduğundan emin olun veya Google/Offline seçin.";
+        }
+
+        if (isDns)
+        {
+            return $"UYARI: İnternet/DNS çıkışı engelli (güvenlik duvarı?). {engine} çalışmıyor → NLLB (yerel) veya Offline sözlük kullanın.";
+        }
+
+        if (isSsl)
+        {
+            return $"UYARI: SSL/TLS bağlantısı başarısız ({engine}). NLLB (yerel) veya Offline sözlük kullanabilirsiniz.";
+        }
+
+        return $"UYARI: {engine} bağlantısı engellendi/zaman aşımı. Güvenlik duvarını kontrol edin veya NLLB/Offline kullanın.";
+    }
+
     public static string Mask(string input, List<string> tokens)
     {
         tokens.Clear();

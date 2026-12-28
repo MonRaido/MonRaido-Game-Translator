@@ -193,11 +193,103 @@ public static class BepInExCacheManager
             extractedCount++;
         }
 
+        // Always enable BepInEx console window and HideManagerGameObject (fixes Unity 2022/6000 Mono UI lifecycle).
+        // If we created a brand-new BepInEx.cfg, track it in the manifest so Uninstall removes the folder cleanly.
+        if (EnsureBepInExConsoleAndLifecycle(fullGameDir))
+        {
+            installedSet.Add("BepInEx/config/BepInEx.cfg");
+        }
+
         manifest.InstalledFiles = installedSet.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
         manifest.BackedUpFiles = backedUpSet.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
         SaveManifest(manifestPath, manifest);
 
         return new BepInExInstallResult(manifest.ArchiveName, extractedCount, backedUpCount, manifestPath);
+    }
+
+    /// <summary>
+    /// Ensures BepInEx/config/BepInEx.cfg enables both the console window and
+    /// HideManagerGameObject = true (required for Unity 2022/6000 Mono overlays).
+    /// Returns true if a new BepInEx.cfg file was created.
+    /// </summary>
+    public static bool EnsureBepInExConsoleAndLifecycle(string gameDirectory)
+    {
+        var configDir = Path.Combine(Path.GetFullPath(gameDirectory), "BepInEx", "config");
+        Directory.CreateDirectory(configDir);
+        var cfgPath = Path.Combine(configDir, "BepInEx.cfg");
+
+        if (!File.Exists(cfgPath))
+        {
+            const string minimal = """
+                [Chainloader]
+                HideManagerGameObject = true
+
+                [Logging.Console]
+                Enabled = true
+                """;
+            File.WriteAllText(cfgPath, minimal + Environment.NewLine, new UTF8Encoding(false));
+            return true;
+        }
+
+        var lines = File.ReadAllLines(cfgPath, Encoding.UTF8).ToList();
+        SetIniKeyInSection(lines, "Chainloader", "HideManagerGameObject", "true");
+        SetIniKeyInSection(lines, "Logging.Console", "Enabled", "true");
+        File.WriteAllLines(cfgPath, lines, new UTF8Encoding(false));
+        return false;
+    }
+
+    private static void SetIniKeyInSection(List<string> lines, string sectionName, string key, string value)
+    {
+        var header = $"[{sectionName}]";
+        var sectionStart = -1;
+        var sectionEnd = lines.Count;
+
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var trimmed = lines[i].Trim();
+            if (sectionStart < 0)
+            {
+                if (string.Equals(trimmed, header, StringComparison.OrdinalIgnoreCase))
+                {
+                    sectionStart = i;
+                }
+            }
+            else if (trimmed.StartsWith('[') && trimmed.EndsWith(']'))
+            {
+                sectionEnd = i;
+                break;
+            }
+        }
+
+        if (sectionStart < 0)
+        {
+            if (lines.Count > 0 && !string.IsNullOrWhiteSpace(lines[^1]))
+            {
+                lines.Add(string.Empty);
+            }
+
+            lines.Add(header);
+            lines.Add($"{key} = {value}");
+            return;
+        }
+
+        for (var i = sectionStart + 1; i < sectionEnd; i++)
+        {
+            var trimmed = lines[i].TrimStart();
+            if (trimmed.StartsWith('#') || trimmed.StartsWith(';'))
+            {
+                continue;
+            }
+
+            var eq = trimmed.IndexOf('=');
+            if (eq > 0 && string.Equals(trimmed[..eq].Trim(), key, StringComparison.OrdinalIgnoreCase))
+            {
+                lines[i] = $"{key} = {value}";
+                return;
+            }
+        }
+
+        lines.Insert(sectionEnd, $"{key} = {value}");
     }
 
     public static BepInExUninstallResult Uninstall(string gameDirectory)
@@ -230,17 +322,87 @@ public static class BepInExCacheManager
 
         var restored = RestoreOnlyManifestBackups(fullGameDir, manifest.BackedUpFiles);
 
-        foreach (var dir in touchedDirs.OrderByDescending(d => d.Length))
-        {
-            TryDeleteEmptyParents(dir, fullGameDir);
-        }
-
         if (File.Exists(manifestPath))
         {
             File.Delete(manifestPath);
         }
 
+        // Remove runtime-generated BepInEx logs/caches/empty folders (e.g. LogOutput.log, cache/*.dat,
+        // patchers/, preloader_*.log) once BepInEx core itself has been removed.
+        CleanupRuntimeLeftovers(fullGameDir);
+
+        foreach (var dir in touchedDirs.OrderByDescending(d => d.Length))
+        {
+            TryDeleteEmptyParents(dir, fullGameDir);
+        }
+
+        TryDeleteEmptyParents(Path.Combine(fullGameDir, ".monraido"), fullGameDir);
+
         return new BepInExUninstallResult(manifest.ArchiveName, removed, restored);
+    }
+
+    private static void CleanupRuntimeLeftovers(string fullGameDir)
+    {
+        var bepDir = Path.Combine(fullGameDir, "BepInEx");
+        var hasCore = File.Exists(Path.Combine(bepDir, "core", "BepInEx.dll")) ||
+                      File.Exists(Path.Combine(bepDir, "core", "BepInEx.Core.dll"));
+        if (hasCore)
+        {
+            return;
+        }
+
+        // Remove root preloader_*.log files generated by BepInEx/Doorstop.
+        foreach (var logFile in Directory.GetFiles(fullGameDir, "preloader_*.log", SearchOption.TopDirectoryOnly))
+        {
+            try { File.Delete(logFile); } catch { /* ignore locked files */ }
+        }
+
+        if (!Directory.Exists(bepDir))
+        {
+            return;
+        }
+
+        foreach (var logName in new[] { "LogOutput.log", "ErrorLog.log" })
+        {
+            var path = Path.Combine(bepDir, logName);
+            if (File.Exists(path))
+            {
+                try { File.Delete(path); } catch { /* ignore locked files */ }
+            }
+        }
+
+        var cacheSubDir = Path.Combine(bepDir, "cache");
+        if (Directory.Exists(cacheSubDir))
+        {
+            try { Directory.Delete(cacheSubDir, recursive: true); } catch { /* ignore */ }
+        }
+
+        var pluginsDir = Path.Combine(bepDir, "plugins");
+        var hasOtherPlugins = Directory.Exists(pluginsDir) &&
+                              Directory.EnumerateFiles(pluginsDir, "*.dll", SearchOption.AllDirectories).Any();
+        if (!hasOtherPlugins)
+        {
+            var cfgPath = Path.Combine(bepDir, "config", "BepInEx.cfg");
+            if (File.Exists(cfgPath))
+            {
+                try { File.Delete(cfgPath); } catch { /* ignore */ }
+            }
+        }
+
+        // Bottom-up remove any empty directories inside BepInEx (e.g. patchers, core, config).
+        foreach (var sub in Directory.GetDirectories(bepDir, "*", SearchOption.AllDirectories)
+                     .OrderByDescending(d => d.Length))
+        {
+            if (Directory.Exists(sub) && !Directory.EnumerateFileSystemEntries(sub).Any())
+            {
+                try { Directory.Delete(sub); } catch { /* ignore */ }
+            }
+        }
+
+        if (!Directory.EnumerateFileSystemEntries(bepDir).Any())
+        {
+            try { Directory.Delete(bepDir); } catch { /* ignore */ }
+        }
     }
 
     private static (UnityBackend Backend, CpuArchitecture Architecture) ClassifyArchive(string zipPath, string fileName)

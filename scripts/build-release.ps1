@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "0.5.0",
+    [string]$Version = "0.5.1",
     [string]$GitHubRepo = "MonRaido/MonRaido-Game-Translator"
 )
 
@@ -54,10 +54,12 @@ $updaterJson = @{
 } | ConvertTo-Json -Depth 3
 Set-Content -LiteralPath (Join-Path $publishDir "updater.json") -Value $updaterJson -Encoding UTF8
 
-# Create empty Cache\Fonts & Cache\UnrealFonts folders with short Turkish README
+# Create empty Cache\Fonts, Cache\UnrealFonts & Cache\OfflineModels folders with short Turkish READMEs
 $cacheDir = Join-Path $publishDir "Cache"
 New-Item -ItemType Directory -Path (Join-Path $cacheDir "Fonts") -Force | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $cacheDir "UnrealFonts") -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $cacheDir "OfflineModels\argos") -Force | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $cacheDir "OfflineModels\opus-mt-en-tr") -Force | Out-Null
 Set-Content -LiteralPath (Join-Path $cacheDir "Fonts\BENI_OKU.txt") -Encoding UTF8 -Value @"
 Unity TextMeshPro fallback font paketlerini (TMP_Font_AssetBundles) bu klasore atabilirsiniz.
 Orijinal kaynak: https://github.com/bbepis/XUnity.AutoTranslator/releases
@@ -65,6 +67,18 @@ Orijinal kaynak: https://github.com/bbepis/XUnity.AutoTranslator/releases
 Set-Content -LiteralPath (Join-Path $cacheDir "UnrealFonts\BENI_OKU.txt") -Encoding UTF8 -Value @"
 Unreal Engine icin Turkce destekli .ttf / .otf / .ufont font dosyalarini (or. NotoSans-Regular.ttf veya DroidSansFallback.ufont) bu klasore atabilirsiniz.
 "@
+Set-Content -LiteralPath (Join-Path $cacheDir "OfflineModels\BENI_OKU.txt") -Encoding UTF8 -Value @"
+MonRaido Cevrimdisi AI Modelleri (Opsiyonel):
+- Argos Translate (EN->TR): https://www.argosopentech.com/argospm/v1/translate-en_tr-1_5.argosmodel -> argos\ klasorune atin
+  Kurulum: pip install argostranslate | Baslat: python scripts\local_offline_translator_server.py --engine argos
+- Opus-MT (EN->TR): https://huggingface.co/Helsinki-NLP/opus-mt-en-tr -> opus-mt-en-tr\ klasorune atin
+  Kurulum: pip install transformers sentencepiece torch | Baslat: python scripts\local_offline_translator_server.py --engine opus
+"@
+
+# Bundle optional offline model bridge script (zero bloat)
+$scriptsOut = Join-Path $publishDir "scripts"
+New-Item -ItemType Directory -Path $scriptsOut -Force | Out-Null
+Copy-Item -LiteralPath (Join-Path $root "scripts\local_offline_translator_server.py") -Destination $scriptsOut -Force
 
 # Zip app package + SHA-256
 $appZip = Join-Path $dist "MonRaido-Game-Translator-v$Version-win-x64.zip"

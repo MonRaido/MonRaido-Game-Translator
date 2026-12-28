@@ -141,10 +141,12 @@ public sealed class MonRaidoOverlayBehaviour : MonoBehaviour
         EnsureStyles();
 
         var s = MonRaidoIl2CppPlugin.Settings;
+        var netWarn = MonRaidoIl2CppPlugin.NetworkWarning;
+        var hasNetWarn = !string.IsNullOrEmpty(netWarn);
         var x = _panelRect.x;
         var y = _panelRect.y;
         var w = _panelRect.width;
-        var h = _panelRect.height;
+        var h = _panelRect.height + (hasNetWarn ? 48f : 0f);
 
         GUI.Box(new Rect(x, y, w, h), GUIContent.none);
         GUI.Box(new Rect(x, y, w, h), GUIContent.none);
@@ -171,6 +173,17 @@ public sealed class MonRaidoOverlayBehaviour : MonoBehaviour
 
         GUI.Label(new Rect(cx, cy, cw, 20), $"Durum: {MonRaidoIl2CppPlugin.LastStatus}", _smallStyle);
         cy += 24;
+
+        if (hasNetWarn)
+        {
+            var prevWarnColor = GUI.color;
+            GUI.color = new Color(1f, 0.45f, 0.35f);
+            GUI.Box(new Rect(cx, cy, cw, 40), GUIContent.none);
+            GUI.color = new Color(1f, 0.85f, 0.40f);
+            GUI.Label(new Rect(cx + 6, cy + 3, cw - 12, 34), netWarn, _smallStyle);
+            GUI.color = prevWarnColor;
+            cy += 46;
+        }
 
         // Prominent Original <-> Translated toggle button
         var prevToggleColor = GUI.color;
@@ -312,6 +325,7 @@ public sealed class MonRaidoOverlayBehaviour : MonoBehaviour
         if (GUI.Button(rect, label))
         {
             settings.Engine = kind;
+            MonRaidoIl2CppPlugin.ClearNetworkWarning();
             MonRaidoIl2CppPlugin.SaveSettings();
             _testResult = $"Motor değiştirildi: {kind}";
         }

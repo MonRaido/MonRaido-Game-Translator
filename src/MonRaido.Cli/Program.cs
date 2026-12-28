@@ -31,6 +31,7 @@ try
         "scan" => RunScan(args[1..]),
         "profiles" => RunProfiles(),
         "cache" => RunCache(),
+        "offline-models" => RunOfflineModels(),
         "install-bepinex" => RunInstallBepInEx(args[1..]),
         "uninstall-bepinex" => RunUninstallBepInEx(args[1..]),
         "inspect-bundle" => RunInspectBundle(args[1..]),
@@ -148,6 +149,25 @@ static int RunCache()
         Console.WriteLine($"- {a.FileName} ({a.Backend}, {a.Architecture}, {a.SizeBytes / 1024 / 1024.0:F1} MB)");
     }
 
+    return 0;
+}
+
+static int RunOfflineModels()
+{
+    var st = OfflineModelCacheManager.Inspect();
+    Console.WriteLine($"OfflineModels Klasörü : {st.BaseDirectory}");
+    Console.WriteLine($"Argos (.argosmodel)   : {(st.HasArgosModel ? string.Join(", ", st.ArgosModelFiles) : "Yok")}");
+    Console.WriteLine($"  İndirme URL         : {OfflineModelCacheManager.ArgosDirectDownloadUrl}");
+    Console.WriteLine($"  İndeks URL          : {OfflineModelCacheManager.ArgosIndexUrl}");
+    Console.WriteLine($"Opus-MT (en->tr)      : {(st.HasOpusModel ? "Hazır (yerel)" : "Yok (ilk açılışta Hugging Face'den iner)")}");
+    Console.WriteLine($"  Model Sayfası       : {OfflineModelCacheManager.OpusHuggingFaceUrl}");
+    Console.WriteLine($"Köprü Script          : {st.HelperScriptPath ?? "Bulunamadı"}");
+    if (st.HelperScriptPath is not null)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"Argos başlat : python \"{st.HelperScriptPath}\" --engine argos");
+        Console.WriteLine($"Opus başlat  : python \"{st.HelperScriptPath}\" --engine opus");
+    }
     return 0;
 }
 
@@ -1069,6 +1089,7 @@ static void PrintHelp()
           scan <oyun-klasörü>                                  Unity sürümünü, Mono/IL2CPP backend ve dosyaları tara
           profiles                                             Hazır mod profillerini ve durumlarını listele
           cache                                                Program Cache klasöründeki BepInEx .zip paketlerini listele
+          offline-models                                       Cache\OfflineModels (Argos & Opus-MT) durumu ve indirme linkleri
           install-bepinex <oyun-klasörü> [zip]                 Cache'den uygun BepInEx paketini manifestli kur
           uninstall-bepinex <oyun-klasörü>                     Manifestteki BepInEx dosyalarını temiz kaldır
           inspect-bundle <bundle-yolu>                         UnityFS localization bundle içeriğini (StringTable) incele

@@ -88,6 +88,12 @@ public static class ModInstaller
             copied++;
         }
 
+        if (profile.Mode == ModProfileMode.RuntimeMod &&
+            BepInExCacheManager.EnsureBepInExConsoleAndLifecycle(fullGameDir))
+        {
+            installedSet.Add("BepInEx/config/BepInEx.cfg");
+        }
+
         manifest.InstalledFiles = installedSet.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
         manifest.BackedUpFiles = backedUpSet.OrderBy(s => s, StringComparer.OrdinalIgnoreCase).ToList();
         SaveManifest(manifestPath, manifest);

@@ -48,7 +48,9 @@ var tests = new (string Name, Func<Task> Run)[]
     ("UnrealPakWriter creates valid v3 ~mods .pak with SHA-1 footer", TestUnrealPakWriter),
     ("UnrealLocresPipeline rewrites target culture cleanly", TestUnrealTargetCultureRewrite),
     ("ManualAiBatchHelper chunks by chars, separator & aligns numbered replies", TestManualAiBatchHelper),
-    ("GitHubUpdateService parses releases & verifies SHA-256 profile zips safely", TestGitHubUpdateService)
+    ("GitHubUpdateService parses releases & verifies SHA-256 profile zips safely", TestGitHubUpdateService),
+    ("BepInExCacheManager enables console & FormatNetworkBlockWarning detects DNS blocks", TestBepInExCfgAndNetworkWarning),
+    ("OfflineModelCacheManager initializes README & detects Argos/Opus models", TestOfflineModelCacheManager)
 };
 
 var passed = 0;
@@ -716,7 +718,7 @@ static Task TestModInstallerLifecycle()
 
         var uninstall = ModInstaller.Uninstall(gameDir);
         AssertEqual("demo", uninstall.ProfileId, "Manifest profile ID mismatch.");
-        AssertEqual(2, uninstall.FilesRemoved, "Should remove 2 installed files.");
+        AssertEqual(3, uninstall.FilesRemoved, "Should remove 3 installed files (including BepInEx.cfg).");
         AssertEqual(1, uninstall.FilesRestored, "Should restore original Plugin.dll.");
         AssertEqual("OLD-DLL", File.ReadAllText(Path.Combine(existingPluginDir, "Plugin.dll")), "Restored Plugin.dll content mismatch.");
         Assert(!File.Exists(dictPath), "Dictionary created by installer should be removed.");
@@ -772,7 +774,7 @@ static Task TestBepInExCacheManager()
         AssertEqual("WINHTTP-NEW", File.ReadAllText(Path.Combine(gameDir, "winhttp.dll")), "winhttp.dll should be replaced.");
 
         var uninstall = BepInExCacheManager.Uninstall(gameDir);
-        AssertEqual(2, uninstall.FilesRemoved, "Should remove 2 extracted files.");
+        AssertEqual(3, uninstall.FilesRemoved, "Should remove 3 extracted files (including BepInEx.cfg).");
         AssertEqual(1, uninstall.FilesRestored, "Should restore original winhttp.dll.");
         AssertEqual("ORIG-WINHTTP", File.ReadAllText(Path.Combine(gameDir, "winhttp.dll")), "Original winhttp.dll should be restored.");
         Assert(!Directory.Exists(Path.Combine(gameDir, "BepInEx")), "Empty BepInEx folder should be removed.");
@@ -1139,6 +1141,76 @@ static Task TestGitHubUpdateService()
         }
         var noIdxRes = GitHubUpdateService.VerifyAndInstallProfilesZip(noIdxZip, Path.Combine(temp, "profiles3"));
         Assert(!noIdxRes.Succeeded, "Missing index.json must be rejected.");
+    }
+    finally
+    {
+        Directory.Delete(temp, recursive: true);
+    }
+
+    return Task.CompletedTask;
+}
+
+static Task TestBepInExCfgAndNetworkWarning()
+{
+    var temp = CreateTempDir();
+    try
+    {
+        // Fresh install (no BepInEx.cfg yet)
+        BepInExCacheManager.EnsureBepInExConsoleAndLifecycle(temp);
+        var cfgPath = Path.Combine(temp, "BepInEx", "config", "BepInEx.cfg");
+        var fresh = File.ReadAllText(cfgPath);
+        Assert(fresh.Contains("HideManagerGameObject = true", StringComparison.Ordinal), "Fresh cfg must enable HideManagerGameObject.");
+        Assert(fresh.Contains("[Logging.Console]", StringComparison.Ordinal) && fresh.Contains("Enabled = true", StringComparison.Ordinal), "Fresh cfg must enable console.");
+
+        // Existing config with both disabled
+        File.WriteAllText(cfgPath, "[Chainloader]\nHideManagerGameObject = false\n\n[Logging.Console]\nEnabled = false\n\n[Logging.Disk]\nEnabled = false\n");
+        BepInExCacheManager.EnsureBepInExConsoleAndLifecycle(temp);
+        var patched = File.ReadAllText(cfgPath);
+        Assert(patched.Contains("HideManagerGameObject = true", StringComparison.Ordinal), "Patched cfg must enable HideManagerGameObject.");
+        Assert(patched.Contains("[Logging.Console]" + Environment.NewLine + "Enabled = true", StringComparison.Ordinal) ||
+               patched.Contains("[Logging.Console]\nEnabled = true", StringComparison.Ordinal), "Patched cfg must enable Logging.Console.");
+        Assert(patched.Contains("[Logging.Disk]" + Environment.NewLine + "Enabled = false", StringComparison.Ordinal) ||
+               patched.Contains("[Logging.Disk]\nEnabled = false", StringComparison.Ordinal), "Unrelated section must stay untouched.");
+
+        // Network block warnings
+        var dnsEx = new System.Net.WebException("Curl error 6: getaddrinfo() thread failed to start", System.Net.WebExceptionStatus.NameResolutionFailure);
+        var googleWarn = RuntimeTranslator.FormatNetworkBlockWarning(dnsEx, RuntimeEngineKind.GoogleFree);
+        Assert(googleWarn is not null && googleWarn.Contains("DNS", StringComparison.OrdinalIgnoreCase), "DNS warning missing for GoogleFree.");
+
+        var nllbWarn = RuntimeTranslator.FormatNetworkBlockWarning(
+            new System.Net.WebException("Connection refused", System.Net.WebExceptionStatus.ConnectFailure),
+            RuntimeEngineKind.NllbLocal);
+        Assert(nllbWarn is not null && nllbWarn.Contains("NllbLocal", StringComparison.Ordinal), "Local server warning missing for NllbLocal.");
+
+        Assert(RuntimeTranslator.FormatNetworkBlockWarning(new InvalidOperationException("Bad JSON"), RuntimeEngineKind.GoogleFree) is null,
+            "Non-network exception should not trigger network block warning.");
+    }
+    finally
+    {
+        Directory.Delete(temp, recursive: true);
+    }
+
+    return Task.CompletedTask;
+}
+
+static Task TestOfflineModelCacheManager()
+{
+    var temp = CreateTempDir();
+    try
+    {
+        var initial = OfflineModelCacheManager.Inspect(temp);
+        Assert(!initial.HasArgosModel && !initial.HasOpusModel, "Empty cache must report no models.");
+        var readme = File.ReadAllText(Path.Combine(temp, "BENI_OKU.txt"));
+        Assert(readme.Contains("argosopentech.com", StringComparison.OrdinalIgnoreCase), "Argos URL missing in BENI_OKU.txt.");
+        Assert(readme.Contains("huggingface.co/Helsinki-NLP/opus-mt-en-tr", StringComparison.OrdinalIgnoreCase), "Opus URL missing in BENI_OKU.txt.");
+
+        File.WriteAllText(Path.Combine(initial.ArgosDirectory, "translate-en_tr-1_5.argosmodel"), "stub");
+        File.WriteAllText(Path.Combine(initial.OpusDirectory, "config.json"), "{}");
+        File.WriteAllText(Path.Combine(initial.OpusDirectory, "model.safetensors"), "stub");
+
+        var ready = OfflineModelCacheManager.Inspect(temp);
+        Assert(ready.HasArgosModel && ready.ArgosModelFiles[0] == "translate-en_tr-1_5.argosmodel", "Argos model not detected.");
+        Assert(ready.HasOpusModel, "Opus model not detected.");
     }
     finally
     {

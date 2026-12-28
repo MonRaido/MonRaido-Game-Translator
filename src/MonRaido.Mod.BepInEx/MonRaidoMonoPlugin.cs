@@ -33,7 +33,7 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
 {
     public const string PluginGuid = "com.monraido.gametranslator.mono";
     public const string PluginName = "MonRaido Game Translator (Mono)";
-    public const string PluginVersion = "0.4.4";
+    public const string PluginVersion = "0.4.5";
 
     private static readonly RuntimeDictionary Dictionary = new();
     private static readonly ConcurrentQueue<string> TranslationQueue = new();
@@ -59,6 +59,11 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
     private static int _apiRequests;
     private static int _activeHooks;
     private static string _lastStatus = "Hazır";
+    private static string _networkWarning = string.Empty;
+    private static bool _networkWarningLogged;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern short GetAsyncKeyState(int vKey);
 
     private Harmony? _harmony;
     private Thread? _workerThread;
@@ -220,6 +225,12 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
             TryPollNewInputSystem(ref f8, ref f9, ref altT, ref altO, ref altR, ref altL, ref altM);
         }
 
+        // Win32 fallback: guarantees F8/F9/Alt+T/Alt+O work even on Unity 6 InputSystem-only games.
+        if (!f8 && !f9 && !altT && !altO && !altR && !altL && !altM && Application.isFocused)
+        {
+            TryPollWin32Hotkeys(ref f8, ref f9, ref altT, ref altO, ref altR, ref altL, ref altM);
+        }
+
         if ((f8 && !_lastF8) || (altT && !_lastAltT))
         {
             _panelVisible = !_panelVisible;
@@ -290,13 +301,35 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
         return pressedProp?.GetValue(keyCtrl, null) is true;
     }
 
+    private static void TryPollWin32Hotkeys(
+        ref bool f8, ref bool f9, ref bool altT, ref bool altO, ref bool altR, ref bool altL, ref bool altM)
+    {
+        try
+        {
+            bool alt = (GetAsyncKeyState(0x12) & 0x8000) != 0; // VK_MENU
+            f8 = (GetAsyncKeyState(0x77) & 0x8000) != 0;       // VK_F8
+            f9 = (GetAsyncKeyState(0x78) & 0x8000) != 0;       // VK_F9
+            altT = alt && (GetAsyncKeyState(0x54) & 0x8000) != 0; // T
+            altO = alt && (GetAsyncKeyState(0x4F) & 0x8000) != 0; // O
+            altR = alt && (GetAsyncKeyState(0x52) & 0x8000) != 0; // R
+            altL = alt && (GetAsyncKeyState(0x4C) & 0x8000) != 0; // L
+            altM = alt && (GetAsyncKeyState(0x4D) & 0x8000) != 0; // M
+        }
+        catch
+        {
+            // Ignore on non-Windows environments.
+        }
+    }
+
     private void OnGUI()
     {
         if (!_panelVisible) return;
         EnsureStyles();
 
         var s = Settings;
-        float x = _panelRect.x, y = _panelRect.y, w = _panelRect.width, h = _panelRect.height;
+        var hasNetWarn = !string.IsNullOrEmpty(_networkWarning);
+        float x = _panelRect.x, y = _panelRect.y, w = _panelRect.width;
+        float h = _panelRect.height + (hasNetWarn ? 48f : 0f);
 
         GUI.Box(new Rect(x, y, w, h), GUIContent.none);
         GUI.Box(new Rect(x, y, w, h), GUIContent.none);
@@ -317,6 +350,17 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
         cy += 20;
         GUI.Label(new Rect(cx, cy, cw, 20), $"Durum: {_lastStatus}", _smallStyle);
         cy += 24;
+
+        if (hasNetWarn)
+        {
+            var warnPrev = GUI.color;
+            GUI.color = new Color(1f, 0.45f, 0.35f);
+            GUI.Box(new Rect(cx, cy, cw, 40), GUIContent.none);
+            GUI.color = new Color(1f, 0.85f, 0.40f);
+            GUI.Label(new Rect(cx + 6, cy + 3, cw - 12, 34), _networkWarning, _smallStyle);
+            GUI.color = warnPrev;
+            cy += 46;
+        }
 
         // Prominent Original <-> Translated toggle
         var prevColor = GUI.color;
@@ -416,6 +460,8 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
         if (GUI.Button(rect, label))
         {
             Settings.Engine = kind;
+            _networkWarning = string.Empty;
+            _networkWarningLogged = false;
             SaveSettings();
             _testResult = $"Motor değiştirildi: {kind}";
         }
@@ -480,6 +526,8 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
         InFlight.Clear();
         ProcessedNoChange.Clear();
         FailedBackoff.Clear();
+        _networkWarning = string.Empty;
+        _networkWarningLogged = false;
         _lastStatus = "Kuyruk temizlendi";
     }
 
@@ -506,9 +554,24 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
                 var sw = Stopwatch.StartNew();
                 var result = RuntimeTranslator.Translate("Hello world", Settings);
                 sw.Stop();
+                _networkWarning = string.Empty;
+                _networkWarningLogged = false;
                 onComplete(string.IsNullOrEmpty(result) ? "Boş yanıt." : $"OK ({sw.ElapsedMilliseconds} ms): {result}");
             }
-            catch (Exception ex) { onComplete($"Hata: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                var netWarn = RuntimeTranslator.FormatNetworkBlockWarning(ex, Settings.Engine);
+                if (netWarn != null)
+                {
+                    _networkWarning = netWarn;
+                    if (!_networkWarningLogged)
+                    {
+                        _networkWarningLogged = true;
+                        _log?.LogWarning($"{netWarn} | Detay: {ex.GetType().Name}: {ex.Message}");
+                    }
+                }
+                onComplete($"Hata: {ex.Message}");
+            }
         });
     }
 
@@ -533,6 +596,8 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
                 if (Dictionary.TryTranslate(text, out _) || ProcessedNoChange.ContainsKey(text)) continue;
                 Interlocked.Increment(ref _apiRequests);
                 var translated = RuntimeTranslator.Translate(text, Settings);
+                _networkWarning = string.Empty;
+                _networkWarningLogged = false;
                 if (!string.IsNullOrWhiteSpace(translated) &&
                     !string.Equals(translated.Trim(), text.Trim(), StringComparison.Ordinal))
                 {
@@ -550,6 +615,16 @@ public sealed class MonRaidoMonoPlugin : BaseUnityPlugin
             catch (Exception ex)
             {
                 FailedBackoff[text] = DateTime.UtcNow.AddSeconds(20);
+                var netWarn = RuntimeTranslator.FormatNetworkBlockWarning(ex, Settings.Engine);
+                if (netWarn != null)
+                {
+                    _networkWarning = netWarn;
+                    if (!_networkWarningLogged)
+                    {
+                        _networkWarningLogged = true;
+                        _log?.LogWarning($"{netWarn} | Detay: {ex.GetType().Name}: {ex.Message}");
+                    }
+                }
                 _lastStatus = $"{Settings.Engine} hata: {ShortPreview(ex.Message)}";
                 Thread.Sleep(1500);
             }

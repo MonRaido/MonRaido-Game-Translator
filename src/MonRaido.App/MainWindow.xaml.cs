@@ -120,6 +120,7 @@ public partial class MainWindow : Window
 
         LoadProfilesCatalog();
         RefreshCacheStatus();
+        RefreshOfflineModelsStatus();
         Log($"Cache klasörü hazır: {_cacheDirectory}");
         Log("MonRaido Game Translator hazır. Bir Unity veya Unreal oyun klasörü seçip 'Oyunu Analiz Et' butonuna tıklayın.");
 
@@ -486,6 +487,76 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
     }
 
+    // ---------- Offline AI Models (Argos Translate & Opus-MT) ----------
+
+    private void RefreshOfflineModelsStatus()
+    {
+        var st = OfflineModelCacheManager.Inspect();
+        var argosText = st.HasArgosModel
+            ? $"Hazır ({string.Join(", ", st.ArgosModelFiles)})"
+            : "Cache'de .argosmodel yok";
+        var opusText = st.HasOpusModel
+            ? "Hazır (yerel model bulundu)"
+            : "Cache'de model yok (ilk açılışta HF'den indirilebilir)";
+        OfflineModelsStatusText.Text = $"Argos: {argosText}  |  Opus-MT: {opusText}";
+    }
+
+    private void OnRefreshOfflineModelsClick(object sender, RoutedEventArgs e)
+    {
+        RefreshOfflineModelsStatus();
+        Log("OfflineModels cache durumu yenilendi.");
+    }
+
+    private void OnOpenOfflineModelsFolderClick(object sender, RoutedEventArgs e)
+    {
+        var dir = OfflineModelCacheManager.EnsureDirectory();
+        Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
+    }
+
+    private void OnOpenArgosDownloadClick(object sender, RoutedEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo { FileName = OfflineModelCacheManager.ArgosDirectDownloadUrl, UseShellExecute = true });
+        Log($"Argos EN->TR indirme açıldı: {OfflineModelCacheManager.ArgosDirectDownloadUrl} (Cache\\OfflineModels\\argos\\ içine atın)");
+    }
+
+    private void OnOpenOpusDownloadClick(object sender, RoutedEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo { FileName = OfflineModelCacheManager.OpusHuggingFaceUrl, UseShellExecute = true });
+        Log($"Opus-MT EN->TR sayfası açıldı: {OfflineModelCacheManager.OpusHuggingFaceUrl} (Cache\\OfflineModels\\opus-mt-en-tr\\ içine atın)");
+    }
+
+    private void OnStartArgosServerClick(object sender, RoutedEventArgs e) => StartOfflineBridge("argos");
+    private void OnStartOpusServerClick(object sender, RoutedEventArgs e) => StartOfflineBridge("opus");
+
+    private void StartOfflineBridge(string engine)
+    {
+        var st = OfflineModelCacheManager.Inspect();
+        if (string.IsNullOrWhiteSpace(st.HelperScriptPath))
+        {
+            Log("[HATA] local_offline_translator_server.py bulunamadı.");
+            return;
+        }
+
+        try
+        {
+            var args = $"/k python \"{st.HelperScriptPath}\" --engine {engine} --cache-dir \"{st.BaseDirectory}\"";
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = args,
+                UseShellExecute = true
+            });
+            EngineCombo.SelectedItem = RuntimeEngineKind.NllbLocal;
+            NllbEndpointBox.Text = "http://127.0.0.1:7860/api/v4/translator";
+            Log($"[OFFLINE AI] {engine} köprü sunucusu başlatıldı (:7860). Motor 'NllbLocal' olarak ayarlandı.");
+            SetStatus($"{engine} (:7860)", "#22C55E");
+        }
+        catch (Exception ex)
+        {
+            Log($"[HATA] Offline sunucu başlatılamadı (Python kurulu mu?): {ex.Message}");
+        }
+    }
+
     // ---------- Translation Engine Settings ----------
 
     private string? GetRuntimeSettingsPath()
@@ -798,6 +869,111 @@ public partial class MainWindow : Window
             Log($"[OK] Çıkarıldı: {summary.FilesScanned} dosya, {summary.EntriesExtracted} satır (Yeni: {summary.Merge.Added}, Korunan: {summary.Merge.PreservedTranslations}).");
         }
         catch (Exception ex) { Log($"[HATA] Çıkarma başarısız: {ex.Message}"); }
+    }
+
+    private void OnLoadXmlFileClick(object sender, RoutedEventArgs e)
+    {
+        var initialDir = _currentGame is not null
+            ? Path.Combine(_currentGame.GameDirectory, "Default", "Lang")
+            : string.Empty;
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "Kaynak XML Dil Dosyasını Seçin (<resource><string name=\"...\">)",
+            Filter = "XML Dosyaları (*.xml)|*.xml|Tüm Dosyalar (*.*)|*.*"
+        };
+        if (!string.IsNullOrEmpty(initialDir) && Directory.Exists(initialDir))
+        {
+            dialog.InitialDirectory = initialDir;
+        }
+        if (dialog.ShowDialog(this) != true) return;
+
+        try
+        {
+            var extractor = new XmlResourceExtractor();
+            if (!extractor.IsSupportedResourceXml(dialog.FileName))
+            {
+                Log($"[UYARI] Desteklenmeyen XML formatı (<resource><string name=\"...\"> bekleniyor): {dialog.FileName}");
+                return;
+            }
+
+            var baseDir = _currentGame is not null &&
+                          Path.GetFullPath(dialog.FileName).StartsWith(Path.GetFullPath(_currentGame.GameDirectory), StringComparison.OrdinalIgnoreCase)
+                ? _currentGame.GameDirectory
+                : Path.GetDirectoryName(dialog.FileName) ?? AppContext.BaseDirectory;
+
+            var projPath = ProjectPathBox.Text.Trim();
+            if (string.IsNullOrEmpty(projPath))
+            {
+                var name = _currentGame?.GameName ?? Path.GetFileNameWithoutExtension(dialog.FileName);
+                projPath = Path.Combine(AppContext.BaseDirectory, "projects", $"{name}.monraido.json");
+                ProjectPathBox.Text = projPath;
+            }
+
+            var project = File.Exists(projPath)
+                ? ProjectStore.Load(projPath)
+                : new TranslationProject
+                {
+                    ProjectName = _currentGame?.GameName ?? Path.GetFileNameWithoutExtension(dialog.FileName),
+                    SourceLanguage = SourceLangBox.Text.Trim(),
+                    TargetLanguage = TargetLangBox.Text.Trim()
+                };
+
+            var entries = extractor.Extract(baseDir, dialog.FileName);
+            var merge = ProjectStore.MergeEntries(project, entries);
+            ProjectStore.Save(project, projPath);
+            LoadProjectIntoEditor(project);
+            Log($"[XML OK] {Path.GetFileName(dialog.FileName)} yüklendi: {entries.Count} satır (Yeni: {merge.Added}, Korunan: {merge.PreservedTranslations}).");
+            SetStatus($"XML yüklendi ({entries.Count})", "#22C55E");
+        }
+        catch (Exception ex)
+        {
+            Log($"[HATA] XML açılamadı: {ex.Message}");
+            SetStatus("Hata", "#EF4444");
+        }
+    }
+
+    private void OnExportXmlFileClick(object sender, RoutedEventArgs e)
+    {
+        var project = EnsureProjectLoaded();
+        if (project is null) return;
+
+        var initialDir = _currentGame is not null
+            ? Path.Combine(_currentGame.GameDirectory, "Default", "Lang")
+            : string.Empty;
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Çevrilmiş Türkçe XML Olarak Kaydet",
+            Filter = "XML Dosyaları (*.xml)|*.xml",
+            FileName = "language_data_turkish.xml"
+        };
+        if (!string.IsNullOrEmpty(initialDir) && Directory.Exists(initialDir))
+        {
+            dialog.InitialDirectory = initialDir;
+        }
+        if (dialog.ShowDialog(this) != true) return;
+
+        try
+        {
+            if (File.Exists(dialog.FileName))
+            {
+                var bakPath = dialog.FileName + ".bak";
+                if (!File.Exists(bakPath))
+                {
+                    File.Copy(dialog.FileName, bakPath);
+                }
+            }
+
+            var written = XmlResourceExtractor.WriteLanguageFile(dialog.FileName, project.Entries, includeApprovedAndMachine: true);
+            Log($"[XML OK] {written} çeviri yazıldı -> {dialog.FileName}");
+            SetStatus($"XML yazıldı ({written})", "#22C55E");
+        }
+        catch (Exception ex)
+        {
+            Log($"[HATA] XML dışa aktarılamadı: {ex.Message}");
+            SetStatus("Hata", "#EF4444");
+        }
     }
 
     private void OnImportTurkishXmlClick(object sender, RoutedEventArgs e)

@@ -36,7 +36,7 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
 {
     public const string PluginGuid = "com.monraido.gametranslator.il2cpp";
     public const string PluginName = "MonRaido Game Translator (IL2CPP)";
-    public const string PluginVersion = "0.4.3";
+    public const string PluginVersion = "0.4.4";
 
     private static readonly RuntimeDictionary Dictionary = new();
     private static readonly ConcurrentQueue<string> TranslationQueue = new();
@@ -65,6 +65,8 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
     private static int _apiRequests;
     private static int _activeHooks;
     private static string _lastStatus = "Hazır";
+    private static string _networkWarning = string.Empty;
+    private static bool _networkWarningLogged;
 
     private Harmony? _harmony;
     private Thread? _workerThread;
@@ -79,6 +81,13 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
     public static int ApiRequestCount => _apiRequests;
     public static int QueueCount => TranslationQueue.Count;
     public static string LastStatus => _lastStatus;
+    public static string NetworkWarning => _networkWarning;
+
+    public static void ClearNetworkWarning()
+    {
+        _networkWarning = string.Empty;
+        _networkWarningLogged = false;
+    }
 
     public override void Load()
     {
@@ -193,6 +202,7 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
         InFlight.Clear();
         ProcessedNoChange.Clear();
         FailedBackoff.Clear();
+        ClearNetworkWarning();
         _lastStatus = "Kuyruk temizlendi";
     }
 
@@ -225,12 +235,23 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 var result = RuntimeTranslator.Translate("Hello world", Settings);
                 sw.Stop();
+                ClearNetworkWarning();
                 onComplete(string.IsNullOrEmpty(result)
                     ? "Boş yanıt döndü."
                     : $"OK ({sw.ElapsedMilliseconds} ms): {result}");
             }
             catch (Exception ex)
             {
+                var netWarn = RuntimeTranslator.FormatNetworkBlockWarning(ex, Settings.Engine);
+                if (netWarn != null)
+                {
+                    _networkWarning = netWarn;
+                    if (!_networkWarningLogged)
+                    {
+                        _networkWarningLogged = true;
+                        _log?.LogWarning($"{netWarn} | Detay: {ex.GetType().Name}: {ex.Message}");
+                    }
+                }
                 onComplete($"Hata: {ex.Message}");
             }
         });
@@ -382,6 +403,7 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
 
                 Interlocked.Increment(ref _apiRequests);
                 var translated = RuntimeTranslator.Translate(text, Settings);
+                ClearNetworkWarning();
                 if (!string.IsNullOrWhiteSpace(translated) &&
                     !string.Equals(translated.Trim(), text.Trim(), StringComparison.Ordinal))
                 {
@@ -404,6 +426,16 @@ public sealed class MonRaidoIl2CppPlugin : BasePlugin
             catch (Exception ex)
             {
                 FailedBackoff[text] = DateTime.UtcNow.AddSeconds(20);
+                var netWarn = RuntimeTranslator.FormatNetworkBlockWarning(ex, Settings.Engine);
+                if (netWarn != null)
+                {
+                    _networkWarning = netWarn;
+                    if (!_networkWarningLogged)
+                    {
+                        _networkWarningLogged = true;
+                        _log?.LogWarning(netWarn);
+                    }
+                }
                 _lastStatus = $"{Settings.Engine} hata: {ShortPreview(ex.Message)}";
                 _log?.LogWarning($"Translate failed ({Settings.Engine}): {ex.Message}");
                 // Gentle backoff when local NLLB/Ollama server is stopped.

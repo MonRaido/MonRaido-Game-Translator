@@ -2,7 +2,7 @@
 
 Unity ve Unreal Engine oyunlarını **hem canlı mod (BepInEx)** hem de **statik dosya / paket yaması** ile Türkçeye çevirmek için geliştirilmiş `.NET 10` masaüstü uygulaması (`WPF`) ve CLI aracı.
 
-> **Sürüm:** `v0.5.0` • **Varsayılan Çeviri Motoru:** `GoogleFree` (Docker/API anahtarı gerekmez) • **Depo:** `https://github.com/MonRaido/MonRaido-Game-Translator`
+> **Sürüm:** `v0.5.1` • **Varsayılan Çeviri Motoru:** `GoogleFree` (Docker/API anahtarı gerekmez) • **Depo:** `https://github.com/MonRaido/MonRaido-Game-Translator`
 
 ## Özellikler
 
@@ -30,7 +30,7 @@ Unity ve Unreal Engine oyunlarını **hem canlı mod (BepInEx)** hem de **statik
 - **GitHub Güncellemeleri:** Uygulama sürümü kontrolü ve SHA-256 doğrulamalı `mod-profiles*.zip` güncellemesi (`updater.json`).
 
 ## Hızlı Kurulum (Release Kullanıcıları)
-1. [Releases](https://github.com/MonRaido/MonRaido-Game-Translator/releases) sayfasından `MonRaido-Game-Translator-v0.5.0-win-x64.zip` paketini indirip çıkarın.
+1. [Releases](https://github.com/MonRaido/MonRaido-Game-Translator/releases) sayfasından `MonRaido-Game-Translator-v0.5.1-win-x64.zip` paketini indirip çıkarın.
 2. [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) kurulu olmalıdır.
 3. Unity canlı mod kullanacaksanız uygun BepInEx `.zip` dosyasını `Cache\` klasörüne atın.
 4. *(Opsiyonel)* Türkçe karakterler kare çıkarsa:
@@ -48,7 +48,7 @@ dotnet run --project src/MonRaido.App
 Release paketlerini (`MonRaido-Game-Translator-vX.Y.Z-win-x64.zip`, `mod-profiles-vX.Y.Z.zip` ve `.sha256`) üretmek için:
 
 ```powershell
-.\scripts\build-release.ps1 -Version "0.5.0" -GitHubRepo "MonRaido/MonRaido-Game-Translator"
+.\scripts\build-release.ps1 -Version "0.5.1" -GitHubRepo "MonRaido/MonRaido-Game-Translator"
 ```
 
 ## Lisans

@@ -24,3 +24,5 @@ TestGames/
 dist/
 retoc.exe
 updater.json
+__pycache__/
+*.pyc
