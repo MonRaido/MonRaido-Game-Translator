@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MonRaido.Unreal</RootNamespace>
+    <AssemblyName>MonRaido.Unreal</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CUE4Parse" Version="1.2.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MonRaido.Core\MonRaido.Core.csproj" />
+  </ItemGroup>
+</Project>

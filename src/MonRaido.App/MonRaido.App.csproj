@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>MonRaido.App</RootNamespace>
+    <AssemblyName>MonRaido.App</AssemblyName>
+    <Version>0.5.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\MonRaido.Mod.BepInEx\RuntimeTextFilter.cs" Link="Runtime\RuntimeTextFilter.cs" />
+    <Compile Include="..\MonRaido.Mod.BepInEx\RuntimeDictionary.cs" Link="Runtime\RuntimeDictionary.cs" />
+    <Compile Include="..\MonRaido.Mod.BepInEx\RuntimeSettings.cs" Link="Runtime\RuntimeSettings.cs" />
+    <Compile Include="..\MonRaido.Mod.BepInEx\RuntimeTranslator.cs" Link="Runtime\RuntimeTranslator.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MonRaido.Core\MonRaido.Core.csproj" />
+    <ProjectReference Include="..\MonRaido.Unity\MonRaido.Unity.csproj" />
+    <ProjectReference Include="..\MonRaido.Unreal\MonRaido.Unreal.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MonRaido.Cli</RootNamespace>
+    <AssemblyName>MonRaido.Cli</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MonRaido.Core\MonRaido.Core.csproj" />
+    <ProjectReference Include="..\MonRaido.Unity\MonRaido.Unity.csproj" />
+    <ProjectReference Include="..\MonRaido.Unreal\MonRaido.Unreal.csproj" />
+  </ItemGroup>
+</Project>

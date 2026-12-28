@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>MonRaido.Mod.BepInEx.Mono</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir>D:\Games\Parking.Tycoon.2.Business.Simulator.Early.Access</GameDir>
+    <Managed>$(GameDir)\Parking Tycoon 2 Business Simulator_Data\Managed</Managed>
+    <BepCore>$(GameDir)\BepInEx\core</BepCore>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="NullablePolyfill.cs" />
+    <Compile Include="RuntimeTextFilter.cs" />
+    <Compile Include="RuntimeDictionary.cs" />
+    <Compile Include="RuntimeSettings.cs" />
+    <Compile Include="RuntimeTranslator.cs" />
+    <Compile Include="MonRaidoMonoPlugin.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(Managed)\mscorlib.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\netstandard.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\System.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\System.Core.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepCore)\BepInEx.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepCore)\0Harmony.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\UnityEngine.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\UnityEngine.CoreModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\UnityEngine.AssetBundleModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\UnityEngine.IMGUIModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\UnityEngine.InputLegacyModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(Managed)\UnityEngine.TextRenderingModule.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Authors>MonRaido</Authors>
+    <Company>MonRaido</Company>
+    <Product>MonRaido Game Translator</Product>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,140 @@
+{
+  "SchemaVersion": 1,
+  "Profiles": [
+    {
+      "Id": "unity-il2cpp-u6000-x64",
+      "DisplayName": "Unity 6 IL2CPP (64-bit) — Canlı Mod + Oyun İçi Panel",
+      "Description": "BepInEx 6 BE + Il2CppInterop ile Unity 6 (6000.x) oyunlar için F8/Alt+T panel, NLLB/Google/OpenAI/DeepL canlı çeviri paketi.",
+      "Mode": "RuntimeMod",
+      "Status": "Ready",
+      "Priority": 120,
+      "Match": {
+        "EngineType": "Unity",
+        "UnityBackend": "Il2Cpp",
+        "Architecture": "X64",
+        "UnityVersionPrefix": "6000."
+      },
+      "BepInExTrack": "BepInEx6Il2CppBE",
+      "BepInExDownloadHint": "https://builds.bepinex.dev/ -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
+      "PayloadFolder": "unity-il2cpp-u6000-x64/payload",
+      "RecommendedFontBundle": "arialuni_sdf_u6000"
+    },
+    {
+      "Id": "unity-il2cpp-u2022-x64",
+      "DisplayName": "Unity 2022 IL2CPP (64-bit) — Canlı Mod + Oyun İçi Panel",
+      "Description": "BepInEx 6 BE + Il2CppInterop ile Unity 2022.x oyunlar için hazır mod profili şablonu.",
+      "Mode": "RuntimeMod",
+      "Status": "Ready",
+      "Priority": 110,
+      "Match": {
+        "EngineType": "Unity",
+        "UnityBackend": "Il2Cpp",
+        "Architecture": "X64",
+        "UnityVersionPrefix": "2022."
+      },
+      "BepInExTrack": "BepInEx6Il2CppBE",
+      "BepInExDownloadHint": "https://builds.bepinex.dev/ -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
+      "PayloadFolder": "unity-il2cpp-u2022-x64/payload",
+      "RecommendedFontBundle": "arialuni_sdf_u2022"
+    },
+    {
+      "Id": "unity-il2cpp-u2021-x64",
+      "DisplayName": "Unity 2021 IL2CPP (64-bit) — Canlı Mod + Oyun İçi Panel",
+      "Description": "BepInEx 6 BE + Il2CppInterop ile Unity 2021.x oyunlar için hazır mod profili şablonu.",
+      "Mode": "RuntimeMod",
+      "Status": "Ready",
+      "Priority": 110,
+      "Match": {
+        "EngineType": "Unity",
+        "UnityBackend": "Il2Cpp",
+        "Architecture": "X64",
+        "UnityVersionPrefix": "2021."
+      },
+      "BepInExTrack": "BepInEx6Il2CppBE",
+      "BepInExDownloadHint": "https://builds.bepinex.dev/ -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
+      "PayloadFolder": "unity-il2cpp-u2021-x64/payload",
+      "RecommendedFontBundle": "arialuni_sdf_u2021"
+    },
+    {
+      "Id": "unity-mono-bep5-x64",
+      "DisplayName": "Unity Mono (64-bit) — Canlı Mod + Oyun İçi Panel",
+      "Description": "BepInEx 5.x ile Mono tabanlı 64-bit Unity oyunlar için F8/Alt+T panel, F9/Alt+O Orijinal↔Çeviri ve NLLB/Google/OpenAI/DeepL canlı çeviri paketi.",
+      "Mode": "RuntimeMod",
+      "Status": "Ready",
+      "Priority": 115,
+      "Match": {
+        "EngineType": "Unity",
+        "UnityBackend": "Mono",
+        "Architecture": "X64"
+      },
+      "BepInExTrack": "BepInEx5Mono",
+      "BepInExDownloadHint": "https://github.com/BepInEx/BepInEx/releases -> BepInEx_win_x64_5.4.x.zip",
+      "PayloadFolder": "unity-mono-bep5-x64/payload",
+      "RecommendedFontBundle": "arialuni_sdf_u2019"
+    },
+    {
+      "Id": "unity-mono-bep5-x86",
+      "DisplayName": "Unity Mono (32-bit) — Canlı Mod + Oyun İçi Panel",
+      "Description": "BepInEx 5.x (x86) ile Mono tabanlı 32-bit Unity oyunlar için F8/Alt+T panel, F9/Alt+O Orijinal↔Çeviri ve NLLB/Google/OpenAI/DeepL canlı çeviri paketi.",
+      "Mode": "RuntimeMod",
+      "Status": "Ready",
+      "Priority": 115,
+      "Match": {
+        "EngineType": "Unity",
+        "UnityBackend": "Mono",
+        "Architecture": "X86"
+      },
+      "BepInExTrack": "BepInEx5Mono",
+      "BepInExDownloadHint": "https://github.com/BepInEx/BepInEx/releases -> BepInEx_win_x86_5.4.x.zip",
+      "PayloadFolder": "unity-mono-bep5-x86/payload",
+      "RecommendedFontBundle": "arialuni_sdf_u2019"
+    },
+    {
+      "Id": "unity-file-xml",
+      "DisplayName": "Unity Dosya Modu — XML Dil Tablosu",
+      "Description": "Dış <resource> XML dil dosyası içeren oyunlar için modsuz, yedekli Türkçe yama modu (ör. FortressCraft Phoenix).",
+      "Mode": "StaticFile",
+      "Status": "Ready",
+      "Priority": 130,
+      "Match": {
+        "EngineType": "Unity",
+        "RequiresTextExtension": ".xml"
+      },
+      "BepInExTrack": "None",
+      "BepInExDownloadHint": "",
+      "PayloadFolder": "",
+      "RecommendedFontBundle": null
+    },
+    {
+      "Id": "unity-file-json-csv",
+      "DisplayName": "Unity Dosya Modu — JSON / CSV Dil Dosyası",
+      "Description": "StreamingAssets veya Lang klasöründe JSON/CSV metin dosyası içeren oyunlar için modsuz Türkçe yama modu.",
+      "Mode": "StaticFile",
+      "Status": "Ready",
+      "Priority": 100,
+      "Match": {
+        "EngineType": "Unity",
+        "RequiresTextExtension": ".json"
+      },
+      "BepInExTrack": "None",
+      "BepInExDownloadHint": "",
+      "PayloadFolder": "",
+      "RecommendedFontBundle": null
+    },
+    {
+      "Id": "unreal-locres-pak",
+      "DisplayName": "Unreal Engine (UE4/UE5) — .locres + ~mods .pak",
+      "Description": "UE4/UE5 .pak ve IoStore (.utoc/.ucas) içinden .locres çıkarma, çevirme ve ~mods/zzz_MonRaido_TR_P.pak üretme profili.",
+      "Mode": "StaticFile",
+      "Status": "Ready",
+      "Priority": 125,
+      "Match": {
+        "EngineType": "Unreal"
+      },
+      "BepInExTrack": "None",
+      "BepInExDownloadHint": "",
+      "PayloadFolder": "",
+      "RecommendedFontBundle": null
+    }
+  ]
+}

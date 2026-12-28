@@ -1,0 +1,729 @@
+<Window x:Class="MonRaido.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MonRaido Game Translator — Unity Yükleyici &amp; Çeviri Merkezi"
+        Width="1240" Height="800"
+        MinWidth="1020" MinHeight="680"
+        Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="155"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource CardBrush}"
+                BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                CornerRadius="10" Padding="18,12" Margin="0,0,0,12">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="MonRaido Game Translator" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="Unity Çift Mod Yükleyici (Dosya Modu + Mod Profilleri) • NLLB / Google / OpenAI / DeepL"
+                               FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="AppVersionText" Text="v0.5.0" FontSize="11.5" Foreground="{StaticResource TextMuted}"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <Button Content="Güncelleme Kontrol Et" Style="{StaticResource SecondaryButton}"
+                            Click="OnCheckUpdateClick" Padding="10,4" FontSize="11.5" Margin="0,0,10,0"/>
+                    <Border Background="#1E293B" CornerRadius="14" Padding="12,5">
+                        <TextBlock x:Name="StatusBadge" Text="Hazır" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#93C5FD"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Body -->
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="390"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Game Picker & Scan Summary -->
+            <Border Grid.Column="0" Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                    CornerRadius="10" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="1. Oyun Seçimi ve Analiz" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="Oyun Klasörü" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="GamePathBox" Grid.Column="0" Text=""/>
+                        <Button Grid.Column="2" Content="Seç..." Style="{StaticResource SecondaryButton}"
+                                Click="OnBrowseGameClick" Padding="12,6"/>
+                    </Grid>
+
+                    <Button Content="Oyunu Analiz Et" Style="{StaticResource PrimaryButton}"
+                            Click="OnAnalyzeGameClick" Margin="0,0,0,14"/>
+
+                    <Border Background="{StaticResource CardAltBrush}" CornerRadius="8" Padding="12"
+                            BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock x:Name="GameNameText" Text="Henüz oyun seçilmedi" FontSize="15" FontWeight="Bold"
+                                       TextTrimming="CharacterEllipsis" Margin="0,0,0,8"/>
+
+                            <Grid Margin="0,2">
+                                <TextBlock Text="Motor / Sürüm:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="EngineText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="Backend / Mimari:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="BackendText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="BepInEx Durumu:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="BepInExText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="MonRaido Mod:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="MonRaidoModText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="Anti-Cheat:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="AntiCheatText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="Asset / Metin Adayı:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="AssetsText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="Localization Bundle:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="LocBundleText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                            <Grid Margin="0,2">
+                                <TextBlock Text="Önerilen TMP Font:" Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBlock x:Name="FontText" Text="-" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Tarama Notları" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,12,0,4"/>
+                    <TextBlock x:Name="ScanNotesText" Text="Bir Unity oyun klasörü seçip 'Oyunu Analiz Et' butonuna tıklayın."
+                               FontSize="11.5" Foreground="#C5D2E4" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Right Column: Tabbed Operations -->
+            <TabControl Grid.Column="2">
+                <!-- TAB 1: Mod Profiles & Installer -->
+                <TabItem Header="Yükleyici (Mod Profilleri)">
+                    <Border Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                            CornerRadius="0,10,10,10" Padding="16">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="Otomatik Önerilen Mod Profili" FontSize="14" FontWeight="Bold" Margin="0,0,0,8"/>
+
+                            <Border Background="{StaticResource CardAltBrush}" CornerRadius="8" Padding="14"
+                                    BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock x:Name="ProfileTitleText" Text="Profil henüz seçilmedi" FontSize="15" FontWeight="Bold"/>
+                                        <Border x:Name="ProfileStatusPill" HorizontalAlignment="Right" CornerRadius="10"
+                                                Background="#1E3A5F" Padding="10,3">
+                                            <TextBlock x:Name="ProfileStatusText" Text="-" FontSize="11" FontWeight="Bold"/>
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock x:Name="ProfileDescText" Text="Oyunu analiz ettiğinizde en uygun mod profili otomatik seçilir."
+                                               FontSize="12" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,8"/>
+                                    <TextBlock x:Name="ProfileBepInExText" Text="" FontSize="11.5" Foreground="#93C5FD" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="Profil Seçimi (İsterseniz elle değiştirin)" FontSize="12"
+                                       Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="ProfileCombo" DisplayMemberPath="DisplayName"
+                                      SelectionChanged="OnProfileSelectionChanged" Height="32" Margin="0,0,0,14"/>
+
+                            <Border Background="#121A26" CornerRadius="6" Padding="10"
+                                    BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="BepInEx Cache Durumu" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                                    <TextBlock x:Name="CacheStatusText" Text="Cache klasörü kontrol ediliyor..."
+                                               FontSize="11.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                    <WrapPanel Margin="0,8,0,0">
+                                        <Button x:Name="InstallBepInExButton" Content="BepInEx Kur (Cache)"
+                                                Style="{StaticResource PrimaryButton}" Click="OnInstallBepInExClick"
+                                                Padding="12,6" Margin="0,0,8,4"/>
+                                        <Button x:Name="UninstallBepInExButton" Content="BepInEx Kaldır"
+                                                Style="{StaticResource DangerButton}" Click="OnUninstallBepInExClick"
+                                                Padding="12,6" Margin="0,0,8,4"/>
+                                        <Button Content="Cache Klasörünü Aç" Style="{StaticResource SecondaryButton}"
+                                                Click="OnOpenCacheFolderClick" Padding="12,6" Margin="0,0,8,4"/>
+                                        <Button Content="Yenile" Style="{StaticResource SecondaryButton}"
+                                                Click="OnRefreshCacheClick" Padding="10,6" Margin="0,0,0,4"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <WrapPanel Margin="0,0,0,10">
+                                <Button x:Name="InstallModButton" Content="Modu Kur (Manifestli)"
+                                        Style="{StaticResource SuccessButton}" Click="OnInstallModClick" Margin="0,0,8,8"/>
+                                <Button x:Name="UninstallModButton" Content="Modu Kaldır (Temiz)"
+                                        Style="{StaticResource DangerButton}" Click="OnUninstallModClick" Margin="0,0,8,8"/>
+                                <Button Content="Oyun Klasörünü Aç" Style="{StaticResource SecondaryButton}"
+                                        Click="OnOpenGameFolderClick" Margin="0,0,8,8"/>
+                                <Button Content="BepInEx Sayfasını Aç" Style="{StaticResource SecondaryButton}"
+                                        Click="OnOpenBepInExUrlClick" Margin="0,0,8,8"/>
+                            </WrapPanel>
+
+                            <Border Background="#111926" CornerRadius="6" Padding="12" Margin="0,6,0,10">
+                                <TextBlock FontSize="11.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"
+                                           Text="• Kurulum sırasında mevcut kullanıcı sözlüğü (dictionary.tr.txt) ve ayarlarınız (runtime_settings.ini) korunur.&#x0a;• Kurulan tüm dosyalar .monraido/mod-manifest.json dosyasına yazılır; 'Modu Kaldır' ile tek tıkla temiz şekilde kaldırılır.&#x0a;• Anti-cheat tespit edilen oyunlarda güvenlik nedeniyle runtime mod kurulumu otomatik engellenir."/>
+                            </Border>
+
+                            <!-- GitHub Updates (App & Mod Profiles) -->
+                            <Border Background="#121A26" CornerRadius="8" Padding="12"
+                                    BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1">
+                                <StackPanel>
+                                    <TextBlock Text="GitHub Güncellemeleri (Uygulama &amp; Mod Profilleri)" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="GitHub Repo:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                   Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                        <TextBox x:Name="UpdaterRepoBox" Grid.Column="1" Padding="6,4"
+                                                 ToolTip="Örn. kullanici/MonRaido-Game-Translator (updater.json dosyasına kaydedilir)"/>
+                                    </Grid>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <Button Content="Güncelleme Kontrol Et" Style="{StaticResource PrimaryButton}"
+                                                Click="OnCheckUpdateClick" Padding="12,5" Margin="0,0,8,4"/>
+                                        <Button x:Name="UpdateProfilesButton" Content="Profilleri Güncelle (GitHub)"
+                                                Style="{StaticResource SuccessButton}" Click="OnUpdateProfilesFromGitHubClick"
+                                                IsEnabled="False" Padding="12,5" Margin="0,0,8,4"/>
+                                        <Button x:Name="OpenReleasePageButton" Content="Release Sayfasını Aç"
+                                                Style="{StaticResource SecondaryButton}" Click="OnOpenReleasePageClick"
+                                                IsEnabled="False" Padding="12,5" Margin="0,0,0,4"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="UpdaterStatusText" Text="Repo adresi girip güncelleme kontrolü yapabilirsiniz (gömülü mod-profiles çevrimdışı da çalışır)."
+                                               FontSize="11.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </TabItem>
+
+                <!-- TAB 2: Live Translation Engine Settings -->
+                <TabItem Header="Çeviri Motoru (Canlı)">
+                    <Border Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                            CornerRadius="0,10,10,10" Padding="16">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Oyun İçi &amp; Toplu Çeviri Motoru Ayarları" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Aktif Motor" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="EngineCombo" Height="32"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Kaynak Dil" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="SourceLangBox" Text="auto"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Text="Hedef Dil" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="TargetLangBox" Text="tr"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="NLLB Docker API Endpoint" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="NllbEndpointBox" Text="http://127.0.0.1:7860/api/v4/translator" Margin="0,0,0,8"/>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="OpenAI Uyumlu Endpoint (OpenAI / Gemini / Ollama)" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="OpenAiEndpointBox" Text="http://127.0.0.1:11434/v1/chat/completions"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Model" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="OpenAiModelBox" Text="qwen2.5:7b"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DeepL Endpoint" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="DeepLEndpointBox" Text="https://api-free.deepl.com/v2/translate"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="API Key (DeepL / OpenAI / Gemini)" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <PasswordBox x:Name="ApiKeyBox"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <WrapPanel Margin="0,2,0,12">
+                                    <CheckBox x:Name="AutoTranslateCheck" Content="Canlı Otomatik Çeviri" IsChecked="True" Margin="0,0,18,6"/>
+                                    <CheckBox x:Name="CollectMissingCheck" Content="Eksik Metin Topla" IsChecked="True" Margin="0,0,18,6"/>
+                                    <CheckBox x:Name="LoadFallbackFontCheck" Content="Türkçe Fallback Font Yükle" IsChecked="False" Margin="0,0,0,6"/>
+                                </WrapPanel>
+
+                                <WrapPanel>
+                                    <Button Content="Oyuna Kaydet (runtime_settings.ini)" Style="{StaticResource SuccessButton}"
+                                            Click="OnSaveRuntimeSettingsClick" Margin="0,0,8,8"/>
+                                    <Button Content="Motoru Test Et (&quot;Hello world&quot;)" Style="{StaticResource PrimaryButton}"
+                                            Click="OnTestEngineClick" Margin="0,0,8,8"/>
+                                    <Button Content="Ayarları Oyundan Yükle" Style="{StaticResource SecondaryButton}"
+                                            Click="OnLoadRuntimeSettingsClick" Margin="0,0,8,8"/>
+                                </WrapPanel>
+
+                                <TextBlock x:Name="EngineTestResultText" Text="" FontSize="12" Foreground="#86EFAC"
+                                           TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </TabItem>
+
+                <!-- TAB 3: Static File & Bundle Mode -->
+                <TabItem Header="Dosya &amp; Bundle Modu">
+                    <Border Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                            CornerRadius="0,10,10,10" Padding="16">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <TextBlock Text="Modsuz Dosya &amp; UnityFS Localization Bundle İşlemleri" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                                <TextBlock Text="Proje Dosyası (.monraido.json)" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ProjectPathBox" Grid.Column="0" Text=""/>
+                                    <Button Grid.Column="2" Content="Seç..." Style="{StaticResource SecondaryButton}"
+                                            Click="OnBrowseProjectClick" Padding="12,6"/>
+                                </Grid>
+
+                                <TextBlock Text="Dosya Filtresi (Opsiyonel — ör. master_language_data.xml)" FontSize="12"
+                                           Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                <TextBox x:Name="FileFilterBox" Margin="0,0,0,10"/>
+
+                                <WrapPanel Margin="0,0,0,12">
+                                    <Button Content="Metinleri Çıkar (XML/JSON/CSV)" Style="{StaticResource PrimaryButton}"
+                                            Click="OnExtractClick" Margin="0,0,8,8"/>
+                                    <Button Content="Mevcut Türkçe XML İçe Aktar" Style="{StaticResource SecondaryButton}"
+                                            Click="OnImportTurkishXmlClick" Margin="0,0,8,8"/>
+                                    <Button Content="Oyuna Yedekli Uygula" Style="{StaticResource PrimaryButton}"
+                                            Click="OnApplyFilePatchClick" Margin="0,0,8,8"/>
+                                    <Button Content="Orijinale Dön (.bak Geri Yükle)" Style="{StaticResource DangerButton}"
+                                            Click="OnRestoreBackupsClick" Margin="0,0,8,8"/>
+                                    <Button Content="Sözlük Dışa Aktar (.txt)" Style="{StaticResource SecondaryButton}"
+                                            Click="OnExportXUnityClick" Margin="0,0,8,8"/>
+                                </WrapPanel>
+
+                                <!-- AssetsTools.NET Localization Bundle Section -->
+                                <Border Background="#121A26" CornerRadius="8" Padding="12"
+                                        BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Unity Localization Bundle (.bundle — AssetsTools.NET)" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
+                                        <TextBlock Text="Mono ve IL2CPP oyunların localization-string-tables-*.bundle paketlerini doğrudan açar ve LZ4 olarak geri paketler."
+                                                   FontSize="11.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="BundleCombo" Grid.Column="0" Height="30" IsEditable="False"/>
+                                            <Button Grid.Column="2" Content="Gözat..." Style="{StaticResource SecondaryButton}"
+                                                    Click="OnBrowseBundleClick" Padding="12,5"/>
+                                        </Grid>
+
+                                        <WrapPanel>
+                                            <Button Content="Bundle İncele" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnInspectBundleClick" Padding="12,6" Margin="0,0,8,4"/>
+                                            <Button Content="Bundle'dan Çıkar" Style="{StaticResource PrimaryButton}"
+                                                    Click="OnExtractBundleClick" Padding="12,6" Margin="0,0,8,4"/>
+                                            <Button Content="Bundle'ı Paketle (LZ4)" Style="{StaticResource SuccessButton}"
+                                                    Click="OnApplyBundleClick" Padding="12,6" Margin="0,0,8,4"/>
+                                            <Button Content="Farklı Kaydet (.bundle)" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnSaveBundleAsClick" Padding="12,6" Margin="0,0,0,4"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Unreal Engine (.pak / IoStore -> .locres -> ~mods .pak) -->
+                                <Border Background="#121A26" CornerRadius="8" Padding="12"
+                                        BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Unreal Engine (.pak / IoStore — CUE4Parse + ~mods .pak)" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
+                                        <TextBlock Text="UE4/UE5 paketlerinin içinden .locres listeler, çıkarır ve orijinal dosyalara dokunmadan Content\Paks\~mods\zzz_MonRaido_TR_P.pak üretir."
+                                                   FontSize="11.5" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="AES Key:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                       Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                            <TextBox x:Name="UeAesKeyBox" Grid.Column="1" Padding="6,4"
+                                                     ToolTip="Şifresiz oyunlarda boş bırakın (0x...)"/>
+                                        </Grid>
+
+                                        <ComboBox x:Name="UeLocresCombo" Height="30" Margin="0,0,0,8"
+                                                  SelectionChanged="OnUeLocresSelectionChanged"/>
+
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Üzerine Yazılacak Dil:" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                       Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                            <ComboBox x:Name="UeTargetCultureCombo" Grid.Column="1" Height="28"
+                                                      ToolTip="Örn. 'de' seçerseniz İngilizce çeviriniz Almanca dil yuvasının üzerine yazılır; orijinal İngilizce korunur."/>
+                                        </Grid>
+
+                                        <!-- Optional Turkish .ufont Override -->
+                                        <CheckBox x:Name="UeEnableFontOverrideCheck" Content="Türkçe Font Override Ekle (Opsiyonel — kare çıkarsa)"
+                                                  Margin="0,2,0,6"/>
+                                        <Grid Margin="0,0,0,6" IsEnabled="{Binding IsChecked, ElementName=UeEnableFontOverrideCheck}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox x:Name="UeTargetFontCombo" Grid.Column="0" Height="28"/>
+                                            <Button Grid.Column="2" Content="Font Listele" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnUeListFontsClick" Padding="10,4"/>
+                                        </Grid>
+                                        <Grid Margin="0,0,0,10" IsEnabled="{Binding IsChecked, ElementName=UeEnableFontOverrideCheck}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="UeSourceFontBox" Grid.Column="0" Padding="6,4"
+                                                     ToolTip="Türkçe destekli .ttf / .otf / .ufont (örn. DroidSansFallback.ufont veya NotoSans-Regular.ttf)"/>
+                                            <Button Grid.Column="2" Content="Font Seç..." Style="{StaticResource SecondaryButton}"
+                                                    Click="OnUeBrowseSourceFontClick" Padding="10,4"/>
+                                        </Grid>
+
+                                        <WrapPanel>
+                                            <Button Content="Locres Listele" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnUeListLocresClick" Padding="12,6" Margin="0,0,8,4"/>
+                                            <Button Content="Locres Çıkar" Style="{StaticResource PrimaryButton}"
+                                                    Click="OnUeExtractLocresClick" Padding="12,6" Margin="0,0,8,4"/>
+                                            <Button Content="~mods .pak Üret" Style="{StaticResource SuccessButton}"
+                                                    Click="OnUeBuildPakClick" Padding="12,6" Margin="0,0,8,4"/>
+                                            <Button Content="~mods Kaldır" Style="{StaticResource DangerButton}"
+                                                    Click="OnUeRemovePakClick" Padding="12,6" Margin="0,0,0,4"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Batch Translation Progress -->
+                                <Border Background="{StaticResource CardAltBrush}" CornerRadius="8" Padding="12"
+                                        BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1">
+                                    <StackPanel>
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <Button x:Name="BatchTranslateButton" Content="Bekleyenleri Çevir (Seçili Motor)"
+                                                    Style="{StaticResource SuccessButton}" Click="OnTranslateProjectClick" Margin="0,0,8,4"/>
+                                            <Button x:Name="CancelTranslateButton" Content="Durdur"
+                                                    Style="{StaticResource DangerButton}" Click="OnCancelTranslateClick"
+                                                    IsEnabled="False" Margin="0,0,8,4"/>
+                                            <Button Content="Çeviri Editörünü Aç" Style="{StaticResource PrimaryButton}"
+                                                    Click="OnOpenEditorTabClick" Margin="0,0,0,4"/>
+                                        </WrapPanel>
+                                        <ProgressBar x:Name="TranslateProgressBar" Height="8" Minimum="0" Maximum="100" Value="0"
+                                                     Background="#0E141D" Foreground="#22C55E" Margin="0,0,0,8"/>
+                                        <TextBlock x:Name="ProjectStatsText" Text="Proje istatistiği henüz yüklenmedi."
+                                                   FontSize="12.5" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </TabItem>
+
+                <!-- TAB 4: Translation Review & Editor -->
+                <TabItem x:Name="EditorTabItem" Header="Çeviri Editörü">
+                    <Border Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                            CornerRadius="0,10,10,10" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="130"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Toolbar row 1: Load / Save / Actions -->
+                            <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                                <Button Content="Proje Aç (.json)" Style="{StaticResource SecondaryButton}"
+                                        Click="OnEditorOpenProjectClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Kaydet" Style="{StaticResource SuccessButton}"
+                                        Click="OnEditorSaveProjectClick" Padding="12,5" Margin="0,0,6,4"/>
+                                <Button Content="Oyun Sözlüğü Yükle" Style="{StaticResource SecondaryButton}"
+                                        Click="OnEditorLoadDictionaryClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Oyuna Sözlük Yaz" Style="{StaticResource PrimaryButton}"
+                                        Click="OnEditorSaveDictionaryClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Seçiliyi Onayla" Style="{StaticResource SecondaryButton}"
+                                        Click="OnEditorApproveSelectedClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Seçiliyi Yoksay" Style="{StaticResource SecondaryButton}"
+                                        Click="OnEditorIgnoreSelectedClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Tümünü Onayla" Style="{StaticResource SecondaryButton}"
+                                        Click="OnEditorApproveAllClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Sözlük Uygula" Style="{StaticResource PrimaryButton}"
+                                        Click="OnEditorApplyGlossaryClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Kalite Kontrol" Style="{StaticResource SecondaryButton}"
+                                        Click="OnEditorQualityCheckClick" Padding="10,5" Margin="0,0,6,4"/>
+                                <Button Content="Yama Paketi (.zip)" Style="{StaticResource SuccessButton}"
+                                        Click="OnExportPatchZipClick" Padding="10,5" Margin="0,0,0,4"/>
+                            </WrapPanel>
+
+                            <!-- Toolbar row 2: Search & Filter -->
+                            <Grid Grid.Row="1" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Ara:" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Foreground="{StaticResource TextMuted}" FontSize="12"/>
+                                <TextBox x:Name="EditorSearchBox" Grid.Column="1" TextChanged="OnEditorFilterChanged" Padding="6,4"/>
+                                <ComboBox x:Name="EditorStatusFilter" Grid.Column="3" Height="28" SelectionChanged="OnEditorFilterChanged"/>
+                                <TextBlock x:Name="EditorCountText" Grid.Column="5" Text="0 satır" VerticalAlignment="Center"
+                                           Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                            </Grid>
+
+                            <!-- Virtualized Editable DataGrid -->
+                            <DataGrid x:Name="EntriesGrid" Grid.Row="2" AutoGenerateColumns="False"
+                                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                      VirtualizingPanel.IsVirtualizing="True"
+                                      VirtualizingPanel.VirtualizationMode="Recycling"
+                                      SelectionChanged="OnEditorSelectionChanged"
+                                      CellEditEnding="OnEditorCellEditEnding">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="110" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Anahtar" Binding="{Binding Key}" Width="150" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Kaynak Metin" Binding="{Binding SourceText}" Width="240" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Çeviri (Düzenlenebilir)" Binding="{Binding TranslatedText, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                                    <DataGridTextColumn Header="Kaynak / Tablo" Binding="{Binding Context}" Width="130" IsReadOnly="True"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Bottom Multi-line Detail Editor -->
+                            <Border Grid.Row="3" Background="{StaticResource CardAltBrush}" CornerRadius="6"
+                                    BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                    Padding="10" Margin="0,8,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <DockPanel Grid.Column="0">
+                                        <TextBlock DockPanel.Dock="Top" Text="Seçili Kaynak Metin" FontSize="11"
+                                                   Foreground="{StaticResource TextMuted}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="DetailSourceBox" IsReadOnly="True" TextWrapping="Wrap"
+                                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                                 VerticalContentAlignment="Top"/>
+                                    </DockPanel>
+                                    <DockPanel Grid.Column="2">
+                                        <TextBlock DockPanel.Dock="Top" Text="Çeviri Metni (Düzenle)" FontSize="11"
+                                                   Foreground="{StaticResource TextMuted}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="DetailTargetBox" TextWrapping="Wrap" AcceptsReturn="True"
+                                                 VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                                                 TextChanged="OnDetailTargetChanged"/>
+                                    </DockPanel>
+                                    <StackPanel Grid.Column="4" VerticalAlignment="Center" Width="130">
+                                        <Button Content="Bu Satırı Çevir" Style="{StaticResource PrimaryButton}"
+                                                Click="OnEditorRetranslateRowClick" Padding="8,6" Margin="0,0,0,6"/>
+                                        <Button Content="Onayla ✓" Style="{StaticResource SuccessButton}"
+                                                Click="OnEditorApproveSelectedClick" Padding="8,6"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+                <!-- TAB 5: Manual AI Batch Copy/Paste (Gemini / ChatGPT) -->
+                <TabItem x:Name="ManualAiTabItem" Header="Elle AI Çeviri">
+                    <Border Background="{StaticResource CardBrush}"
+                            BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                            CornerRadius="0,10,10,10" Padding="12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Settings Card -->
+                            <Border Grid.Row="0" Background="{StaticResource CardAltBrush}" CornerRadius="8"
+                                    BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                                    Padding="10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <WrapPanel Margin="0,0,0,6">
+                                        <TextBlock Text="Kaynak:" VerticalAlignment="Center" Margin="0,0,6,4"
+                                                   Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                        <ComboBox x:Name="ManualAiFilterCombo" Width="155" Height="28" Margin="0,0,12,4"/>
+
+                                        <TextBlock Text="Karakter Limiti:" VerticalAlignment="Center" Margin="0,0,6,4"
+                                                   Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                        <TextBox x:Name="ManualAiMaxCharsBox" Text="4000" Width="68" Padding="6,4" Margin="0,0,12,4"
+                                                 ToolTip="Her parçanın maksimum karakter sayısı (prompt dahil)."/>
+
+                                        <TextBlock Text="Ayraç:" VerticalAlignment="Center" Margin="0,0,6,4"
+                                                   Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                        <ComboBox x:Name="ManualAiSepPresetCombo" Width="92" Height="28" Margin="0,0,6,4"
+                                                  SelectionChanged="OnManualAiSepPresetChanged"/>
+                                        <TextBox x:Name="ManualAiSeparatorBox" Text="---" Width="82" Padding="6,4" Margin="0,0,12,4"
+                                                 ToolTip="İstediğiniz özel ayracı yazabilirsiniz (ör. ---, ===, |||, ###, [SEP], \n---\n)."/>
+
+                                        <TextBlock Text="Kayıt Durumu:" VerticalAlignment="Center" Margin="0,0,6,4"
+                                                   Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                                        <ComboBox x:Name="ManualAiTargetStatusCombo" Width="130" Height="28" Margin="0,0,0,4"/>
+                                    </WrapPanel>
+
+                                    <WrapPanel>
+                                        <CheckBox x:Name="ManualAiNumberedCheck" Content="Sıra no ([1], [2])" IsChecked="True" Margin="0,4,14,0"/>
+                                        <CheckBox x:Name="ManualAiPromptCheck" Content="Türkçe talimat ekle" IsChecked="True" Margin="0,4,14,0"/>
+                                        <CheckBox x:Name="ManualAiEscapeNewlinesCheck" Content="\n kaçışı kullan" IsChecked="True" Margin="0,4,14,0"/>
+                                        <CheckBox x:Name="ManualAiAutoAdvanceCheck" Content="Aktarınca sonrakine geç" IsChecked="True" Margin="0,4,16,0"/>
+                                        <Button Content="Parçaları Oluştur" Style="{StaticResource PrimaryButton}"
+                                                Click="OnManualAiBuildChunksClick" Padding="14,5"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Chunk Navigation -->
+                            <Grid Grid.Row="1" Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button Grid.Column="0" Content="◀ Önceki" Style="{StaticResource SecondaryButton}"
+                                        Click="OnManualAiPrevChunkClick" Padding="10,4"/>
+                                <ComboBox x:Name="ManualAiChunkCombo" Grid.Column="2" Height="28"
+                                          SelectionChanged="OnManualAiChunkSelectionChanged"/>
+                                <Button Grid.Column="4" Content="Sonraki ▶" Style="{StaticResource SecondaryButton}"
+                                        Click="OnManualAiNextChunkClick" Padding="10,4"/>
+                                <TextBlock x:Name="ManualAiStatsText" Grid.Column="6" Text="Parça yok"
+                                           VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="11.5"/>
+                            </Grid>
+
+                            <!-- Split Copy / Paste Boxes -->
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <DockPanel Grid.Column="0">
+                                    <Grid DockPanel.Dock="Top" Margin="0,0,0,5">
+                                        <TextBlock Text="1. Gemini / ChatGPT'ye Yapıştırılacak Metin" FontSize="12" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                        <Button Content="Panoya Kopyala" HorizontalAlignment="Right" Style="{StaticResource PrimaryButton}"
+                                                Click="OnManualAiCopyChunkClick" Padding="10,4" FontSize="11.5"/>
+                                    </Grid>
+                                    <TextBox x:Name="ManualAiSourceBox" IsReadOnly="True" TextWrapping="Wrap"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             VerticalContentAlignment="Top" FontFamily="Consolas" FontSize="11.5"
+                                             Background="#0B0F16"/>
+                                </DockPanel>
+
+                                <DockPanel Grid.Column="2">
+                                    <Grid DockPanel.Dock="Top" Margin="0,0,0,5">
+                                        <TextBlock Text="2. Çevrilmiş Yanıtı Buraya Yapıştır" FontSize="12" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="Panodan Yapıştır" Style="{StaticResource SecondaryButton}"
+                                                    Click="OnManualAiPasteResponseClick" Padding="9,4" FontSize="11.5" Margin="0,0,6,0"/>
+                                            <Button Content="Bu Parçayı İçe Aktar" Style="{StaticResource SuccessButton}"
+                                                    Click="OnManualAiImportChunkClick" Padding="10,4" FontSize="11.5"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBox x:Name="ManualAiResponseBox" TextWrapping="Wrap"
+                                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                             VerticalContentAlignment="Top" FontFamily="Consolas" FontSize="11.5"
+                                             Background="#0B0F16" TextChanged="OnManualAiResponseTextChanged"/>
+                                </DockPanel>
+                            </Grid>
+
+                            <!-- Live Count + Import Result Banner -->
+                            <Grid Grid.Row="3" Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="ManualAiResultText" Grid.Column="0" Text=""
+                                           FontSize="12" Foreground="#86EFAC" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="ManualAiCountCompareText" Grid.Column="1" Text=""
+                                           FontSize="12" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <!-- Bottom Console Log -->
+        <Border Grid.Row="2" Background="{StaticResource CardBrush}"
+                BorderBrush="{StaticResource BorderBrushDark}" BorderThickness="1"
+                CornerRadius="10" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <TextBlock Text="İşlem Günlüğü" FontSize="12.5" FontWeight="Bold"/>
+                    <Button Content="Temizle" HorizontalAlignment="Right" Padding="10,3" FontSize="11"
+                            Style="{StaticResource SecondaryButton}" Click="OnClearLogClick"/>
+                </Grid>
+                <TextBox x:Name="LogBox" Grid.Row="1" IsReadOnly="True" VerticalScrollBarVisibility="Auto"
+                         TextWrapping="Wrap" FontFamily="Consolas" FontSize="11.5"
+                         VerticalContentAlignment="Top" Background="#0B0F16" BorderThickness="0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

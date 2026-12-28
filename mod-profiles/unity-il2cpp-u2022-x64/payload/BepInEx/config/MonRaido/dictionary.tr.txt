@@ -1,0 +1,13 @@
+// MonRaido sözlük dosyası (UTF-8, kaynak=hedef)
+Play=Oyna
+Continue=Devam Et
+New Game=Yeni Oyun
+Load Game=Oyunu Yükle
+Settings=Ayarlar
+Options=Seçenekler
+Resume=Devam Et
+Back=Geri
+Apply=Uygula
+Cancel=İptal
+Exit=Çıkış
+Quit=Çıkış

@@ -1,0 +1,26 @@
+# .NET build artifacts
+bin/
+obj/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+
+# MonRaido local state & backups
+.monraido/
+*.monraido.json
+projects/
+logs/
+
+# Game files / downloaded font bundles / test dumps
+*.assets
+*.bundle
+*.7z
+*.zip
+TMP_Font_AssetBundles*/
+ufont/
+TestGames/
+dist/
+retoc.exe
+updater.json

@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>MonRaido.Mod.BepInEx.Il2Cpp</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <GameDir>D:\Games\Shipping Store Simulator 2037</GameDir>
+    <BepCore>$(GameDir)\BepInEx\core</BepCore>
+    <BepInterop>$(GameDir)\BepInEx\interop</BepInterop>
+    <GameDotnet>$(GameDir)\dotnet</GameDotnet>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="NullablePolyfill.cs" />
+    <Compile Include="RuntimeTextFilter.cs" />
+    <Compile Include="RuntimeDictionary.cs" />
+    <Compile Include="RuntimeSettings.cs" />
+    <Compile Include="RuntimeTranslator.cs" />
+    <Compile Include="MonRaidoOverlayBehaviour.cs" />
+    <Compile Include="MonRaidoIl2CppPlugin.cs" />
+  </ItemGroup>
+
+  <!-- Compile strictly against the game's bundled .NET 6.0.7 runtime -->
+  <ItemGroup>
+    <Reference Include="$(GameDotnet)\System.Runtime.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Private.CoreLib.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Collections.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Collections.Concurrent.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Collections.Specialized.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.ComponentModel.TypeConverter.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Console.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Diagnostics.Process.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.IO.FileSystem.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Linq.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Net.Primitives.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Net.Requests.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Net.WebClient.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Net.WebHeaderCollection.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Text.RegularExpressions.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Threading.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Threading.Thread.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Threading.ThreadPool.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.ComponentModel.Primitives.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.ObjectModel.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\System.Private.Uri.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GameDotnet)\netstandard.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- BepInEx 6 BE + HarmonyX + Il2CppInterop -->
+  <ItemGroup>
+    <Reference Include="$(BepCore)\BepInEx.Core.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepCore)\BepInEx.Unity.IL2CPP.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepCore)\BepInEx.Unity.Common.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepCore)\0Harmony.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepCore)\Il2CppInterop.Runtime.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- Target game's generated Il2CppInterop assemblies -->
+  <ItemGroup>
+    <Reference Include="$(BepInterop)\Il2Cppmscorlib.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.CoreModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.AssetBundleModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.IMGUIModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.InputLegacyModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.TextRenderingModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\Unity.InputSystem.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.UI.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\UnityEngine.UIElementsModule.dll"><Private>false</Private></Reference>
+    <Reference Include="$(BepInterop)\Unity.TextMeshPro.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

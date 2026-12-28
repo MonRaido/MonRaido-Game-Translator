@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MonRaido.Tests</RootNamespace>
+    <AssemblyName>MonRaido.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\MonRaido.Mod.BepInEx\RuntimeTextFilter.cs" Link="Runtime\RuntimeTextFilter.cs" />
+    <Compile Include="..\..\src\MonRaido.Mod.BepInEx\RuntimeDictionary.cs" Link="Runtime\RuntimeDictionary.cs" />
+    <Compile Include="..\..\src\MonRaido.Mod.BepInEx\RuntimeSettings.cs" Link="Runtime\RuntimeSettings.cs" />
+    <Compile Include="..\..\src\MonRaido.Mod.BepInEx\RuntimeTranslator.cs" Link="Runtime\RuntimeTranslator.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MonRaido.Core\MonRaido.Core.csproj" />
+    <ProjectReference Include="..\..\src\MonRaido.Unity\MonRaido.Unity.csproj" />
+    <ProjectReference Include="..\..\src\MonRaido.Unreal\MonRaido.Unreal.csproj" />
+  </ItemGroup>
+</Project>
