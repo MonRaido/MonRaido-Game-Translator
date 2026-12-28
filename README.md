@@ -31,7 +31,7 @@ Unity ve Unreal Engine oyunlarını **hem canlı mod (BepInEx)** hem de **statik
 
 ## Hızlı Kurulum (Release Kullanıcıları)
 1. [Releases](https://github.com/MonRaido/MonRaido-Game-Translator/releases) sayfasından `MonRaido-Game-Translator-v0.5.0-win-x64.zip` paketini indirip çıkarın.
-2. `.NET 10 Desktop Runtime` kurulu olmalıdır.
+2. [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) kurulu olmalıdır.
 3. Unity canlı mod kullanacaksanız uygun BepInEx `.zip` dosyasını `Cache\` klasörüne atın.
 4. *(Opsiyonel)* Türkçe karakterler kare çıkarsa:
    - Unity için `TMP_Font_AssetBundles` dosyasını [XUnity.AutoTranslator Releases](https://github.com/bbepis/XUnity.AutoTranslator/releases) üzerinden indirip `Cache\Fonts\` klasörüne koyun. *(Telifli fontlar bu depoda dağıtılmaz.)*
