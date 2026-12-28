@@ -401,7 +401,7 @@ public partial class MainWindow : Window
         {
             var hint = _currentGame.UnityBackend == UnityBackend.Mono
                 ? $"BepInEx 5.x (Mono {_currentGame.Architecture}) — GitHub Releases"
-                : $"BepInEx 6 BE (IL2CPP {_currentGame.Architecture}) — builds.bepinex.dev";
+                : $"BepInEx 6 BE (IL2CPP {_currentGame.Architecture}) — builds.bepinex.dev/projects/bepinex_be";
             CacheStatusText.Text = $"Cache'de {_currentGame.UnityBackend}/{_currentGame.Architecture} uyumlu BepInEx .zip yok. İndirin: {hint} (Toplam: {allArchives.Count}).";
             CacheStatusText.Foreground = Brushes.Khaki;
             InstallBepInExButton.IsEnabled = false;
@@ -481,7 +481,7 @@ public partial class MainWindow : Window
     {
         var isMono = _currentGame?.UnityBackend == UnityBackend.Mono ||
                      (_currentGame is null && _selectedProfile?.BepInExTrack == "BepInEx5Mono");
-        var url = isMono ? "https://github.com/BepInEx/BepInEx/releases" : "https://builds.bepinex.dev/";
+        var url = isMono ? "https://github.com/BepInEx/BepInEx/releases" : "https://builds.bepinex.dev/projects/bepinex_be";
         Log($"Açılıyor ({(isMono ? "BepInEx 5.x Mono" : "BepInEx 6 BE IL2CPP")}): {url}");
         Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
     }

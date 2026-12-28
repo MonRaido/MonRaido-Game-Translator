@@ -60,7 +60,7 @@ public static class BepInExCacheManager
 
                 Örnek dosya adları:
                 - Unity 6 / 2021 / 2022 IL2CPP (64-bit): BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip
-                  (https://builds.bepinex.dev/)
+                  (https://builds.bepinex.dev/projects/bepinex_be)
                 - Unity Mono (64-bit): BepInEx_win_x64_5.4.x.zip
                 - Unity Mono (32-bit): BepInEx_win_x86_5.4.x.zip
                   (https://github.com/BepInEx/BepInEx/releases)

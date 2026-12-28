@@ -15,7 +15,7 @@
         "UnityVersionPrefix": "6000."
       },
       "BepInExTrack": "BepInEx6Il2CppBE",
-      "BepInExDownloadHint": "https://builds.bepinex.dev/ -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
+      "BepInExDownloadHint": "https://builds.bepinex.dev/projects/bepinex_be -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
       "PayloadFolder": "unity-il2cpp-u6000-x64/payload",
       "RecommendedFontBundle": "arialuni_sdf_u6000"
     },
@@ -33,7 +33,7 @@
         "UnityVersionPrefix": "2022."
       },
       "BepInExTrack": "BepInEx6Il2CppBE",
-      "BepInExDownloadHint": "https://builds.bepinex.dev/ -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
+      "BepInExDownloadHint": "https://builds.bepinex.dev/projects/bepinex_be -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
       "PayloadFolder": "unity-il2cpp-u2022-x64/payload",
       "RecommendedFontBundle": "arialuni_sdf_u2022"
     },
@@ -51,7 +51,7 @@
         "UnityVersionPrefix": "2021."
       },
       "BepInExTrack": "BepInEx6Il2CppBE",
-      "BepInExDownloadHint": "https://builds.bepinex.dev/ -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
+      "BepInExDownloadHint": "https://builds.bepinex.dev/projects/bepinex_be -> BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.xxx.zip",
       "PayloadFolder": "unity-il2cpp-u2021-x64/payload",
       "RecommendedFontBundle": "arialuni_sdf_u2021"
     },
