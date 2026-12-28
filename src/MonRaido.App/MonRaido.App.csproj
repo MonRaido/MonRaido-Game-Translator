@@ -6,7 +6,11 @@
     <RootNamespace>MonRaido.App</RootNamespace>
     <AssemblyName>MonRaido.App</AssemblyName>
     <Version>0.5.0</Version>
+    <ApplicationIcon>app_icon.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="app_icon.ico" />
+  </ItemGroup>
   <ItemGroup>
     <Compile Include="..\MonRaido.Mod.BepInEx\RuntimeTextFilter.cs" Link="Runtime\RuntimeTextFilter.cs" />
     <Compile Include="..\MonRaido.Mod.BepInEx\RuntimeDictionary.cs" Link="Runtime\RuntimeDictionary.cs" />
